@@ -1,0 +1,4766 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holo Learn 3D - Enhanced Education Platform</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+
+    <!-- Magnetic Particle System Styles -->
+    <style>
+        .ink-pad-tab {
+            position:
+                fixed;
+            right:
+                0;
+            top:
+                50%;
+            transform:
+                translateY(-50%);
+            width:
+                30px;
+            height:
+                60px;
+            background:
+                rgba(138,
+                    180,
+                    248,
+                    0.9);
+            border-radius:
+                15px 0 0 15px;
+            display:
+                flex;
+            align-items:
+                center;
+            justify-content:
+                center;
+            cursor:
+                pointer;
+            z-index:
+                9998;
+            transition:
+                all 0.3s ease;
+            backdrop-filter:
+                blur(10px);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.3);
+        }
+
+        .ink-pad-tab:hover {
+            background:
+                rgba(138,
+                    180,
+                    248,
+                    1);
+            width:
+                35px;
+        }
+
+        .ink-pad-container {
+            position:
+                fixed;
+            right:
+                -400px;
+            top:
+                50%;
+            transform:
+                translateY(-50%);
+            width:
+                380px;
+            height:
+                500px;
+            background:
+                rgba(0,
+                    0,
+                    0,
+                    0.95);
+            border-radius:
+                20px 0 0 20px;
+            padding:
+                20px;
+            z-index:
+                9999;
+            transition:
+                right 0.4s cubic-bezier(0.4,
+                    0,
+                    0.2,
+                    1);
+            backdrop-filter:
+                blur(20px);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            box-shadow:
+                -10px 0 30px rgba(0,
+                    0,
+                    0,
+                    0.5);
+        }
+
+        .ink-pad-container.active {
+            right:
+                0;
+        }
+
+        .ink-pad-header {
+            display:
+                flex;
+            justify-content:
+                space-between;
+            align-items:
+                center;
+            margin-bottom:
+                15px;
+            color:
+                white;
+        }
+
+        .ink-pad-title {
+            font-size:
+                1.2em;
+            font-weight:
+                600;
+            display:
+                flex;
+            align-items:
+                center;
+            gap:
+                8px;
+        }
+
+        .ink-pad-controls {
+            display:
+                flex;
+            gap:
+                8px;
+        }
+
+        .ink-pad-btn {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            color:
+                white;
+            padding:
+                8px 12px;
+            border-radius:
+                8px;
+            cursor:
+                pointer;
+            font-size:
+                0.85em;
+            transition:
+                all 0.3s ease;
+        }
+
+        .ink-pad-btn:hover {
+            background:
+                rgba(138,
+                    180,
+                    248,
+                    0.8);
+        }
+
+        .ink-pad-btn.danger {
+            background:
+                rgba(220,
+                    53,
+                    69,
+                    0.3);
+        }
+
+        .ink-pad-btn.danger:hover {
+            background:
+                rgba(220,
+                    53,
+                    69,
+                    0.8);
+        }
+
+        .ink-canvas {
+            width:
+                100%;
+            height:
+                380px;
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.05);
+            border-radius:
+                12px;
+            cursor:
+                crosshair;
+            touch-action:
+                none;
+        }
+
+        .ink-toolbar {
+            display:
+                flex;
+            justify-content:
+                space-between;
+            align-items:
+                center;
+            margin-top:
+                15px;
+            padding:
+                10px;
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.05);
+            border-radius:
+                12px;
+        }
+
+        .ink-colors {
+            display:
+                flex;
+            gap:
+                8px;
+        }
+
+        .color-option {
+            width:
+                25px;
+            height:
+                25px;
+            border-radius:
+                50%;
+            cursor:
+                pointer;
+            border:
+                2px solid transparent;
+            transition:
+                all 0.3s ease;
+        }
+
+        .color-option:hover {
+            transform:
+                scale(1.1);
+        }
+
+        .color-option.active {
+            border-color:
+                white;
+            box-shadow:
+                0 0 10px rgba(255,
+                    255,
+                    255,
+                    0.5);
+        }
+
+        .ink-brush-size {
+            display:
+                flex;
+            align-items:
+                center;
+            gap:
+                8px;
+            color:
+                white;
+        }
+
+        .brush-slider {
+            width:
+                80px;
+            height:
+                4px;
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.2);
+            border-radius:
+                2px;
+            outline:
+                none;
+            cursor:
+                pointer;
+        }
+
+        .saved-notes-indicator {
+            position:
+                absolute;
+            top:
+                10px;
+            right:
+                10px;
+            background:
+                rgba(40,
+                    167,
+                    69,
+                    0.9);
+            color:
+                white;
+            padding:
+                4px 8px;
+            border-radius:
+                12px;
+            font-size:
+                0.7em;
+            font-weight:
+                600;
+        }
+
+        /*
+        Global
+        Styles
+        */
+        * {
+            margin:
+                0;
+            padding:
+                0;
+            box-sizing:
+                border-box;
+        }
+
+        body {
+            font-family:
+                'Poppins',
+                sans-serif;
+            background:
+                #000000;
+            color:
+                #ffffff;
+            overflow-x:
+                hidden;
+            cursor:
+                none;
+            min-height:
+                100vh;
+        }
+
+        /*
+        Magnetic
+        Particles
+        Canvas
+        */
+        #particlesCanvas {
+            position:
+                fixed;
+            top:
+                0;
+            left:
+                0;
+            width:
+                100%;
+            height:
+                100%;
+            z-index:
+                1;
+            pointer-events:
+                none;
+        }
+
+        /*
+        Custom
+        Cursor
+        */
+        .custom-cursor {
+            position:
+                fixed;
+            width:
+                20px;
+            height:
+                20px;
+            background:
+                radial-gradient(circle,
+                    rgba(255,
+                        255,
+                        255,
+                        0.9) 0%,
+                    rgba(255,
+                        255,
+                        255,
+                        0.6) 50%,
+                    transparent 100%);
+            border-radius:
+                50%;
+            pointer-events:
+                none;
+            z-index:
+                9999;
+            transform:
+                translate(-50%,
+                    -50%);
+            transition:
+                transform 0.1s ease;
+            box-shadow:
+                0 0 20px rgba(255,
+                    255,
+                    255,
+                    0.5);
+        }
+
+        .custom-cursor.active {
+            transform:
+                translate(-50%,
+                    -50%) scale(1.5);
+        }
+
+        /*
+        Screen
+        Management
+        */
+        .screen {
+            display:
+                none;
+            padding:
+                20px 20px 80px 20px;
+            min-height:
+                calc(100vh - 80px);
+            box-sizing:
+                border-box;
+            position:
+                relative;
+            z-index:
+                10;
+        }
+
+        .active {
+            display:
+                block;
+        }
+
+        h1,
+        h2 {
+            margin:
+                20px 0;
+            text-align:
+                center;
+        }
+
+        /*
+        Subject
+        Cards
+        */
+        .subject-card {
+            display:
+                flex;
+            flex-direction:
+                column;
+            align-items:
+                flex-start;
+            text-align:
+                left;
+            width:
+                85%;
+            max-width:
+                400px;
+            margin:
+                20px auto;
+            padding:
+                20px;
+            border-radius:
+                12px;
+            color:
+                white;
+            box-shadow:
+                0 10px 20px rgba(0,
+                    0,
+                    0,
+                    0.2);
+            cursor:
+                pointer;
+            transition:
+                transform 0.3s ease,
+                box-shadow 0.3s ease;
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            backdrop-filter:
+                blur(10px);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            text-decoration:
+                none;
+        }
+
+        .subject-card:hover {
+            transform:
+                translateY(-5px);
+            box-shadow:
+                0 15px 30px rgba(0,
+                    0,
+                    0,
+                    0.3);
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.15);
+        }
+
+        .card-title-group {
+            display:
+                flex;
+            align-items:
+                center;
+            margin-bottom:
+                8px;
+        }
+
+        .card-icon {
+            font-size:
+                32px;
+            margin-right:
+                15px;
+        }
+
+        .card-title {
+            font-size:
+                1.5em;
+            font-weight:
+                700;
+            margin:
+                0;
+        }
+
+        .card-lessons {
+            font-size:
+                0.875em;
+            font-weight:
+                300;
+            opacity:
+                0.9;
+            margin-top:
+                -5px;
+        }
+
+        .card-description {
+            font-size:
+                0.875em;
+            font-weight:
+                400;
+            line-height:
+                1.4;
+        }
+
+        .ar-button {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.25);
+            border:
+                none;
+            color:
+                white;
+            padding:
+                10px 15px;
+            border-radius:
+                8px;
+            cursor:
+                pointer;
+            font-size:
+                0.9em;
+            font-weight:
+                600;
+            margin-top:
+                10px;
+            display:
+                flex;
+            align-items:
+                center;
+            gap:
+                5px;
+            transition:
+                background 0.3s ease;
+        }
+
+        .ar-button:hover {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.35);
+        }
+
+        /*
+        Subject
+        Colors
+        -
+        Adjusted
+        for
+        dark
+        background
+        */
+        .geography-card {
+            background:
+                rgba(0,
+                    123,
+                    255,
+                    0.3);
+        }
+
+        .physics-card {
+            background:
+                rgba(255,
+                    193,
+                    7,
+                    0.3);
+            color:
+                white;
+        }
+
+        .chemistry-card {
+            background:
+                rgba(40,
+                    167,
+                    69,
+                    0.3);
+        }
+
+        .english-card {
+            background:
+                rgba(231,
+                    76,
+                    60,
+                    0.3);
+        }
+
+        .math-card {
+            background:
+                rgba(52,
+                    152,
+                    219,
+                    0.3);
+        }
+
+        .language-card {
+            background:
+                rgba(243,
+                    156,
+                    18,
+                    0.3);
+        }
+
+        .biology-card {
+            background:
+                rgba(39,
+                    174,
+                    96,
+                    0.3);
+        }
+
+        .history-card {
+            background:
+                rgba(142,
+                    68,
+                    173,
+                    0.3);
+        }
+
+        .social-science-card {
+            background:
+                rgba(255,
+                    112,
+                    67,
+                    0.3);
+        }
+
+        .thermo-card {
+            background:
+                rgba(255,
+                    111,
+                    97,
+                    0.3);
+        }
+
+        .magnetism-card {
+            background:
+                rgba(111,
+                    66,
+                    193,
+                    0.3);
+        }
+
+        .motion-card {
+            background:
+                rgba(32,
+                    201,
+                    151,
+                    0.3);
+        }
+
+        .friction-card {
+            background:
+                rgba(253,
+                    126,
+                    20,
+                    0.3);
+        }
+
+        .atomic-card {
+            background:
+                rgba(23,
+                    162,
+                    184,
+                    0.3);
+        }
+
+        .periodic-card {
+            background:
+                rgba(232,
+                    62,
+                    140,
+                    0.3);
+        }
+
+        .bonding-card {
+            background:
+                rgba(108,
+                    117,
+                    125,
+                    0.3);
+        }
+
+        .molecule-card {
+            background:
+                rgba(25,
+                    135,
+                    84,
+                    0.3);
+        }
+
+        .info-box {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            border-radius:
+                12px;
+            padding:
+                20px;
+            margin-top:
+                20px;
+            max-width:
+                600px;
+            margin-left:
+                auto;
+            margin-right:
+                auto;
+            line-height:
+                1.6;
+            backdrop-filter:
+                blur(10px);
+            color:
+                #ffffff;
+        }
+
+        /*
+        Google
+        Search
+        Integration
+        */
+        .google-search-box {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border-radius:
+                24px;
+            padding:
+                8px 16px;
+            margin:
+                15px auto;
+            max-width:
+                500px;
+            display:
+                flex;
+            align-items:
+                center;
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            backdrop-filter:
+                blur(10px);
+            transition:
+                box-shadow 0.3s ease;
+        }
+
+        .google-search-box:focus-within {
+            box-shadow:
+                0 4px 16px rgba(255,
+                    255,
+                    255,
+                    0.1);
+        }
+
+        .google-search-input {
+            background:
+                transparent;
+            border:
+                none;
+            outline:
+                none;
+            flex:
+                1;
+            font-size:
+                14px;
+            padding:
+                8px;
+            font-family:
+                'Poppins',
+                sans-serif;
+            color:
+                white;
+        }
+
+        .google-search-input::placeholder {
+            color:
+                rgba(255,
+                    255,
+                    255,
+                    0.7);
+        }
+
+        .google-search-btn {
+            background:
+                rgba(66,
+                    133,
+                    244,
+                    0.8);
+            border:
+                none;
+            color:
+                white;
+            padding:
+                8px 12px;
+            border-radius:
+                50%;
+            cursor:
+                pointer;
+            display:
+                flex;
+            align-items:
+                center;
+            justify-content:
+                center;
+            transition:
+                background 0.3s ease;
+        }
+
+        .google-search-btn:hover {
+            background:
+                #3367d6;
+        }
+
+        .google-results {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            border-radius:
+                12px;
+            padding:
+                20px;
+            margin:
+                15px auto;
+            max-width:
+                600px;
+            backdrop-filter:
+                blur(10px);
+        }
+
+        .google-result-item {
+            padding:
+                12px 0;
+            border-bottom:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.1);
+        }
+
+        .google-result-item:last-child {
+            border-bottom:
+                none;
+        }
+
+        .google-result-title {
+            color:
+                #8ab4f8;
+            font-size:
+                16px;
+            font-weight:
+                600;
+            text-decoration:
+                none;
+            display:
+                block;
+            margin-bottom:
+                4px;
+        }
+
+        .google-result-title:hover {
+            text-decoration:
+                underline;
+        }
+
+        .google-result-url {
+            color:
+                #34a853;
+            font-size:
+                13px;
+            margin-bottom:
+                2px;
+        }
+
+        .google-result-snippet {
+            color:
+                #e8eaed;
+            font-size:
+                13px;
+            line-height:
+                1.4;
+        }
+
+        button {
+            background:
+                rgba(0,
+                    123,
+                    255,
+                    0.8);
+            border:
+                none;
+            color:
+                white;
+            padding:
+                10px 15px;
+            border-radius:
+                8px;
+            cursor:
+                pointer;
+            font-size:
+                0.9em;
+            font-weight:
+                600;
+            margin:
+                5px;
+            transition:
+                background 0.3s ease;
+            backdrop-filter:
+                blur(10px);
+        }
+
+        button:hover {
+            background:
+                rgba(0,
+                    86,
+                    179,
+                    0.8);
+        }
+
+        /*
+        Duolingo
+        Style
+        Language
+        Learning
+        */
+        .language-lesson-card {
+            background:
+                linear-gradient(135deg,
+                    rgba(255,
+                        215,
+                        0,
+                        0.3),
+                    rgba(255,
+                        237,
+                        78,
+                        0.3));
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            border-radius:
+                16px;
+            padding:
+                20px;
+            margin:
+                15px auto;
+            max-width:
+                400px;
+            color:
+                white;
+            box-shadow:
+                0 8px 16px rgba(0,
+                    0,
+                    0,
+                    0.1);
+            cursor:
+                pointer;
+            transition:
+                transform 0.3s ease;
+            backdrop-filter:
+                blur(10px);
+        }
+
+        .language-lesson-card:hover {
+            transform:
+                translateY(-3px);
+        }
+
+        .lesson-header {
+            display:
+                flex;
+            align-items:
+                center;
+            margin-bottom:
+                15px;
+        }
+
+        .lesson-icon {
+            font-size:
+                24px;
+            margin-right:
+                10px;
+        }
+
+        .lesson-title {
+            font-weight:
+                700;
+            font-size:
+                1.2em;
+        }
+
+        .lesson-progress {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.3);
+            border-radius:
+                10px;
+            height:
+                8px;
+            margin:
+                10px 0;
+        }
+
+        .lesson-progress-fill {
+            background:
+                #4caf50;
+            height:
+                100%;
+            border-radius:
+                10px;
+            transition:
+                width 0.3s ease;
+        }
+
+        .streak-counter {
+            background:
+                #ff6b35;
+            color:
+                white;
+            border-radius:
+                50%;
+            width:
+                40px;
+            height:
+                40px;
+            display:
+                flex;
+            align-items:
+                center;
+            justify-content:
+                center;
+            font-weight:
+                700;
+            font-size:
+                1.1em;
+            margin-left:
+                auto;
+        }
+
+        /*
+        Menu
+        Button
+        Styles
+        */
+        .menu-button {
+            position:
+                fixed;
+            top:
+                20px;
+            left:
+                20px;
+            background:
+                rgba(0,
+                    123,
+                    255,
+                    0.8);
+            color:
+                white;
+            border:
+                none;
+            border-radius:
+                50%;
+            width:
+                50px;
+            height:
+                50px;
+            cursor:
+                pointer;
+            z-index:
+                1001;
+            box-shadow:
+                0 2px 10px rgba(0,
+                    0,
+                    0,
+                    0.2);
+            transition:
+                all 0.3s ease;
+            backdrop-filter:
+                blur(10px);
+        }
+
+        .menu-button:hover {
+            background:
+                rgba(0,
+                    86,
+                    179,
+                    0.8);
+            transform:
+                scale(1.05);
+        }
+
+        .menu-dropdown {
+            position:
+                fixed;
+            top:
+                80px;
+            left:
+                20px;
+            background:
+                rgba(0,
+                    0,
+                    0,
+                    0.9);
+            border-radius:
+                12px;
+            box-shadow:
+                0 4px 20px rgba(0,
+                    0,
+                    0,
+                    0.15);
+            padding:
+                10px;
+            z-index:
+                1000;
+            display:
+                none;
+            min-width:
+                200px;
+            backdrop-filter:
+                blur(10px);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+        }
+
+        .menu-dropdown.active {
+            display:
+                block;
+        }
+
+        .menu-item {
+            padding:
+                12px 16px;
+            border-radius:
+                8px;
+            cursor:
+                pointer;
+            transition:
+                background 0.3s ease;
+            margin:
+                2px 0;
+            display:
+                flex;
+            align-items:
+                center;
+            gap:
+                10px;
+            color:
+                white;
+        }
+
+        .menu-item:hover {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+        }
+
+        /*
+        Subject
+        Detail
+        Screens
+        */
+        .subject-detail-content {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            border-radius:
+                12px;
+            padding:
+                25px;
+            margin:
+                20px auto;
+            max-width:
+                700px;
+            line-height:
+                1.8;
+            font-size:
+                1.1em;
+            backdrop-filter:
+                blur(10px);
+            color:
+                #ffffff;
+        }
+
+        .subject-detail-content h3 {
+            color:
+                #8ab4f8;
+            margin-top:
+                20px;
+            margin-bottom:
+                15px;
+        }
+
+        .subject-detail-content ul {
+            padding-left:
+                20px;
+            margin:
+                15px 0;
+        }
+
+        .subject-detail-content li {
+            margin:
+                8px 0;
+        }
+
+        /*
+        Endless
+        Quiz
+        Styles
+        */
+        .endless-quiz-container {
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border:
+                1px solid rgba(255,
+                    255,
+                    255,
+                    0.2);
+            border-radius:
+                12px;
+            padding:
+                20px;
+            margin:
+                20px auto;
+            max-width:
+                600px;
+            text-align:
+                center;
+            backdrop-filter:
+                blur(10px);
+        }
+
+        .quiz-stats {
+            display:
+                flex;
+            justify-content:
+                space-around;
+            margin:
+                20px 0;
+            flex-wrap:
+                wrap;
+        }
+
+        .quiz-stat {
+            text-align:
+                center;
+            padding:
+                15px;
+            background:
+                rgba(155,
+                    89,
+                    182,
+                    0.2);
+            border-radius:
+                8px;
+            margin:
+                5px;
+            min-width:
+                100px;
+        }
+
+        .quiz-stat-value {
+            font-size:
+                2em;
+            font-weight:
+                700;
+            color:
+                #9b59b6;
+        }
+
+        .quiz-stat-label {
+            font-size:
+                0.8em;
+            color:
+                #cccccc;
+            margin-top:
+                5px;
+        }
+
+        .question-display {
+            font-size:
+                1.3em;
+            font-weight:
+                600;
+            margin:
+                30px 0;
+            padding:
+                20px;
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            border-radius:
+                8px;
+            min-height:
+                60px;
+            color:
+                white;
+        }
+
+        .answer-options {
+            display:
+                grid;
+            grid-template-columns:
+                1fr 1fr;
+            gap:
+                15px;
+            margin:
+                20px 0;
+        }
+
+        .answer-btn {
+            padding:
+                15px;
+            border:
+                2px solid rgba(0,
+                    123,
+                    255,
+                    0.5);
+            border-radius:
+                8px;
+            cursor:
+                pointer;
+            transition:
+                all 0.3s ease;
+            font-size:
+                1em;
+            background:
+                rgba(255,
+                    255,
+                    255,
+                    0.1);
+            color:
+                white;
+            backdrop-filter:
+                blur(10px);
+        }
+
+        .answer-btn:hover {
+            background:
+                rgba(0,
+                    123,
+                    255,
+                    0.3);
+            transform:
+                translateY(-2px);
+        }
+
+        .answer-btn.correct {
+            background:
+                rgba(40,
+                    167,
+                    69,
+                    0.8);
+            border-color:
+                #28a745;
+        }
+
+        .answer-btn.incorrect {
+            background:
+                rgba(220,
+                    53,
+                    69,
+                    0.8);
+            border-color:
+                #dc3545;
+        }
+
+        .progress-bar {
+            width:
+                100%;
+            height:
+                8px;
+            background:
+                rgba(155,
+                    89,
+                    182,
+                    0.2);
+            border-radius:
+                4px;
+            margin:
+                20px 0;
+            overflow:
+                hidden;
+        }
+
+        .progress-fill {
+            height:
+                100%;
+            background:
+                linear-gradient(90deg,
+                    #9b59b6,
+                    #8e44ad);
+            transition:
+                width 0.3s ease;
+        }
+
+        .difficulty-indicator {
+            display:
+                inline-block;
+            padding:
+                5px 10px;
+            border-radius:
+                15px;
+            font-size:
+                0.8em;
+            font-weight:
+                600;
+            margin:
+                5px;
+        }
+
+        .difficulty-easy {
+            background:
+                #27ae60;
+            color:
+                white;
+        }
+
+        .difficulty-medium {
+            background:
+                #f39c12;
+            color:
+                white;
+        }
+
+        .difficulty-hard {
+            background:
+                #e74c3c;
+            color:
+                white;
+        }
+
+        /*
+        Responsive
+        */
+        @media (max-width: 600px) {
+            .subject-card {
+                width:
+                    95%;
+            }
+
+            .answer-options {
+                grid-template-columns:
+                    1fr;
+            }
+
+            .quiz-stat {
+                min-width:
+                    80px;
+                padding:
+                    10px;
+            }
+
+            .google-search-box {
+                margin:
+                    10px;
+            }
+        }
+
+        /*
+        2-second
+        splash
+        styles
+        -
+        Adjusted
+        for
+        dark
+        theme
+        */
+        #splash {
+            position:
+                fixed;
+            inset:
+                0;
+            background:
+                #000;
+            display:
+                flex;
+            align-items:
+                center;
+            justify-content:
+                center;
+            z-index:
+                999999;
+            animation:
+                fadeOut .6s 1.4s forwards
+        }
+
+        #splash h1 {
+            font-family:
+                'Poppins',
+                sans-serif;
+            font-weight:
+                700;
+            font-size:
+                5.5rem;
+            color:
+                #fff;
+            letter-spacing:
+                -4px;
+            transform:
+                scale(1.15);
+            animation:
+                zoomIn 1.4s cubic-bezier(.2,
+                    0,
+                    .2,
+                    1) forwards
+        }
+
+        @keyframes zoomIn {
+            0% {
+                transform:
+                    scale(3);
+                opacity:
+                    0
+            }
+
+            70% {
+                transform:
+                    scale(1);
+                opacity:
+                    1
+            }
+
+            100% {
+                transform:
+                    scale(1);
+                opacity:
+                    1
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity:
+                    0;
+                visibility:
+                    hidden
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Magnetic Particles Canvas -->
+    <canvas id="particlesCanvas"></canvas>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- Add this HTML right after the custom cursor div (after <div class="custom-cursor" id="customCursor"></div>) -->
+
+    <!-- Side-Slide Ink Pad -->
+    <div class="ink-pad-tab" id="inkPadTab">
+        <span class="material-icons" style="font-size: 18px;">edit</span>
+    </div>
+
+    <div class="ink-pad-container" id="inkPadContainer">
+        <div class="ink-pad-header">
+            <div class="ink-pad-title">
+                <span class="material-icons">edit</span>
+                Quick Notes
+            </div>
+            <div class="ink-pad-controls">
+                <button class="ink-pad-btn" id="saveNoteBtn">💾 Save</button>
+                <button class="ink-pad-btn" id="clearCanvasBtn">🗑️ Clear</button>
+                <button class="ink-pad-btn" id="closeInkPadBtn">✕</button>
+            </div>
+        </div>
+
+        <canvas class="ink-canvas" id="inkCanvas"></canvas>
+
+        <div class="ink-toolbar">
+            <div class="ink-colors">
+                <div class="color-option active" data-color="#ffffff" style="background: #ffffff;"></div>
+                <div class="color-option" data-color="#8ab4f8" style="background: #8ab4f8;"></div>
+                <div class="color-option" data-color="#f39c12" style="background: #f39c12;"></div>
+                <div class="color-option" data-color="#e74c3c" style="background: #e74c3c;"></div>
+                <div class="color-option" data-color="#27ae60" style="background: #27ae60;"></div>
+                <div class="color-option" data-color="#9b59b6" style="background: #9b59b6;"></div>
+            </div>
+
+            <div class="ink-brush-size">
+                <span class="material-icons" style="font-size: 16px;">brush</span>
+                <input type="range" class="brush-slider" id="brushSizeSlider" min="1" max="20" value="3">
+                <span id="brushSizeValue" style="font-size: 0.8em;">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2-second text splash -->
+    <div id="splash">
+        <h1>HOLO learn 3D</h1>
+    </div>
+
+    <!-- Menu Button -->
+    <button class="menu-button" onclick="toggleMenu()">
+        <span class="material-icons">menu</span>
+    </button>
+
+    <!-- Menu Dropdown -->
+    <div id="menuDropdown" class="menu-dropdown">
+        <div class="menu-item" onclick="showScreen('menuScreen')">
+            <span class="material-icons">home</span>
+            Home
+        </div>
+
+
+        <div class="menu-item" onclick="showScreen('socialScienceScreen')">
+            <span class="material-icons">public</span>
+            Social Science
+        </div>
+        <div class="menu-item" onclick="showScreen('physicsScreen')">
+            <span class="material-icons">bolt</span>
+            Physics
+        </div>
+        <div class="menu-item" onclick="showScreen('chemistryScreen')">
+            <span class="material-icons">science</span>
+            Chemistry
+        </div>
+
+        <div class="menu-item" onclick="showScreen('endlessQuiz')">
+            <span class="material-icons">sports_esports</span>
+            Games
+        </div>
+        <a href="https://share.google/SaCpMQDy7KW02EQ0t" target="_blank" class="menu-item"
+            style="text-decoration: none; color: inherit;">
+            <span class="material-icons">smart_toy</span>
+            AI Chat
+        </a>
+    </div>
+
+    <!-- Home -->
+    <div id="menuScreen" class="screen active">
+        <h1>ʕ⁠·⁠ᴥ⁠·⁠ʔ Holo Learn 3D</h1>
+
+        <!-- Google Search Integration -->
+        <div class="google-search-box">
+            <input type="text" class="google-search-input" id="googleSearchInput"
+                placeholder="Search Google for educational resources...">
+            <button class="google-search-btn" onclick="performGoogleSearch()">
+                <span class="material-icons">search</span>
+            </button>
+        </div>
+
+        <div class="google-results" id="googleResults" style="display: none;">
+            <div id="searchResults"></div>
+        </div>
+
+        <!-- Original Subjects -->
+        <div class="subject-card social-science-card" onclick="showScreen('socialScienceScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">groups</span>
+                <h2 class="card-title">Social Science</h2>
+            </div>
+
+            <p class="card-description">Explore geography, history, and economics in one place.</p>
+
+        </div>
+
+        <div class="subject-card physics-card" onclick="showScreen('physicsScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">bolt</span>
+                <h2 class="card-title">Physics</h2>
+            </div>
+            <p class="card-lessons">15 3D Lessons</p>
+            <p class="card-description">Visualize forces, motion, and energy through 3D.</p>
+
+        </div>
+
+        <div class="subject-card chemistry-card" onclick="showScreen('chemistryScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">science</span>
+                <h2 class="card-title">Chemistry</h2>
+            </div>
+
+            <p class="card-description">See molecules, atoms, and reactions come alive.</p>
+
+        </div>
+
+        <div class="subject-card" style="background: rgba(155, 89, 182, 0.3);" onclick="showScreen('BeyondsScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">extension</span>
+                <h2 class="card-title">Beyond Academics</h2>
+            </div>
+
+            <p class="card-description"> Learn creative, technical & life skills.</p>
+            <button class="ar-button" onclick="event.stopPropagation();">
+                <span class="material-icons"></span> Explore Skills
+            </button>
+        </div>
+
+
+
+        <!-- NEW SUBJECTS -->
+
+    </div>
+
+    <!-- Replace the entire BeyondsScreen div with this updated version -->
+    <div id="BeyondsScreen" class="screen">
+        <h2> Beyond Academics</h2>
+
+        <!-- Languages - Now with description paragraph and button -->
+        <div class="subject-card language-card" onclick="showScreen('languagesDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">language</span>
+                <h2 class="card-title">Languages</h2>
+            </div>
+            <p class="card-description">Master new languages through interactive lessons and immersive practice
+                sessions.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Communication Games - Now with description paragraph and button -->
+        <div class="subject-card" style="background: rgba(46, 204, 113, 0.3);"
+            onclick="showScreen('communicationDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">chat</span>
+                <h2 class="card-title">Communication Games</h2>
+            </div>
+            <p class="card-description">Enhance your communication skills through fun and interactive games.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Game Development - Now with description paragraph and button -->
+        <div class="subject-card" style="background: rgba(231, 76, 60, 0.3);"
+            onclick="showScreen('gameDevDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">sports_esports</span>
+                <h2 class="card-title">Game Development</h2>
+            </div>
+            <p class="card-description">Build simple games and explore 3D game worlds with modern tools.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Web Development - Now with description paragraph and button -->
+        <div class="subject-card" style="background: rgba(46, 204, 113, 0.3);"
+            onclick="showScreen('webDevDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">code</span>
+                <h2 class="card-title">Web & App Development</h2>
+            </div>
+            <p class="card-description">Understand how websites and apps work visually with hands-on projects.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Video Editing - Now with description paragraph and button -->
+        <div class="subject-card video-editing-card" onclick="showScreen('videoEditingDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">videocam</span>
+                <h2 class="card-title">Video Editing</h2>
+            </div>
+            <p class="card-description">Create stunning videos with professional editing techniques and effects.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Graphic Design - Now with description paragraph and button -->
+        <div class="subject-card graphic-design-card" onclick="showScreen('graphicDesignDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">palette</span>
+                <h2 class="card-title">Graphic Design</h2>
+            </div>
+            <p class="card-description">Design beautiful graphics, logos, and visual content using modern tools.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Cooking Basics - Now with description paragraph and button -->
+        <div class="subject-card cooking-card" onclick="showScreen('cookingDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">restaurant</span>
+                <h2 class="card-title">Cooking Basics</h2>
+            </div>
+            <p class="card-description">Master essential cooking techniques and healthy recipes for daily life.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Photography - Now with description paragraph and button -->
+        <div class="subject-card photography-card" onclick="showScreen('photographyDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">camera_alt</span>
+                <h2 class="card-title">Photography</h2>
+            </div>
+            <p class="card-description">Capture amazing photos with composition and lighting techniques.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Music Production - Now with description paragraph and button -->
+        <div class="subject-card music-card" onclick="showScreen('musicProductionDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">music_note</span>
+                <h2 class="card-title">Music Production</h2>
+            </div>
+            <p class="card-description">Create and mix your own music with digital tools and software.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Creative Writing - Now with description paragraph and button -->
+        <div class="subject-card writing-card" onclick="showScreen('creativeWritingDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">edit</span>
+                <h2 class="card-title">Creative Writing</h2>
+            </div>
+            <p class="card-description">Write compelling stories, poetry, and creative content.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Digital Marketing - Now with description paragraph and button -->
+        <div class="subject-card digital-marketing-card" onclick="showScreen('digitalMarketingDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">trending_up</span>
+                <h2 class="card-title">Digital Marketing</h2>
+            </div>
+            <p class="card-description">Learn SEO, social media marketing, and online advertising strategies.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Entrepreneurship - Now with description paragraph and button -->
+        <div class="subject-card entrepreneurship-card" onclick="showScreen('entrepreneurshipDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">business</span>
+                <h2 class="card-title">Entrepreneurship</h2>
+            </div>
+            <p class="card-description">Build your business idea and learn startup fundamentals.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Yoga & Wellness - Now with description paragraph and button -->
+        <div class="subject-card yoga-card" onclick="showScreen('yogaWellnessDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">self_improvement</span>
+                <h2 class="card-title">Yoga & Wellness</h2>
+            </div>
+            <p class="card-description">Practice yoga, meditation, and mindfulness for better health.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <!-- Financial Literacy - Now with description paragraph and button -->
+        <div class="subject-card financial-literacy-card" onclick="showScreen('financialLiteracyDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">account_balance</span>
+                <h2 class="card-title">Financial Literacy</h2>
+            </div>
+            <p class="card-description">Manage money, invest wisely, and plan your financial future.</p>
+            <button class="ar-button">
+                <span class="material-icons">open_in_new</span> Learn More
+            </button>
+        </div>
+
+        <button onclick="showScreen('menuScreen')">Back to Home</button>
+    </div>
+    <!-- Add these new detail screens before the closing </body> tag -->
+
+    <!-- Languages Detail Screen -->
+    <div id="languagesDetailScreen" class="screen">
+        <h2>🌍 Languages - Master Global Communication</h2>
+        <div class="subject-detail-content" id="languagesText">
+            <button class="tts-btn" onclick="speakText('languagesText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Learning new languages opens doors to understanding different cultures, enhancing career
+                    opportunities, and connecting with people worldwide.</strong> In today's interconnected world, being
+                multilingual is a valuable skill that goes beyond just communication - it broadens your perspective and
+                cognitive abilities. Language learning involves vocabulary acquisition, grammar understanding,
+                pronunciation practice, and cultural context immersion.
+            </p>
+
+            <p>
+                Modern language learning platforms use interactive methods including gamification, spaced repetition,
+                and real conversation practice. Whether you're interested in Spanish for travel, Japanese for anime,
+                French for culture, or Mandarin for business, each language offers unique benefits and challenges. The
+                key to successful language learning is consistency, practice, and immersion in authentic content.
+            </p>
+
+            <p>
+                Start your language learning journey today with interactive lessons, pronunciation guides, and cultural
+                insights that make learning engaging and effective. From basic greetings to complex conversations, build
+                your skills step by step with personalized learning paths adapted to your pace and goals.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://littlelanguagelessons.ai/" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Learning Languages
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Communication Games Detail Screen -->
+    <div id="communicationDetailScreen" class="screen">
+        <h2>💬 Communication Games - Enhance Your Social Skills</h2>
+        <div class="subject-detail-content" id="communicationText">
+            <button class="tts-btn" onclick="speakText('communicationText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Effective communication is one of the most valuable skills in both personal and professional
+                    life.</strong> Communication games provide a fun and interactive way to develop public speaking,
+                active listening, persuasion, and interpersonal skills. These games help overcome social anxiety,
+                improve confidence, and teach the art of expressing ideas clearly and convincingly.
+            </p>
+
+            <p>
+                Through various interactive scenarios, role-playing exercises, and collaborative challenges, you'll
+                learn to read body language, adapt your communication style to different audiences, handle difficult
+                conversations, and build stronger relationships. Whether you're preparing for presentations, interviews,
+                or simply want to become a better conversationalist, these games provide practical experience in a
+                supportive environment.
+            </p>
+
+            <p>
+                From debate simulations and storytelling challenges to negotiation exercises and team-building
+                activities, communication games make learning social skills enjoyable and memorable. Develop the
+                confidence to speak up, the empathy to listen actively, and the versatility to communicate effectively
+                in any situation.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://messenger.abeto.co/" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Explore Communication Games
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Game Development Detail Screen -->
+    <div id="gameDevDetailScreen" class="screen">
+        <h2>🎮 Game Development - Create Your Own Worlds</h2>
+        <div class="subject-detail-content" id="gameDevText">
+            <button class="tts-btn" onclick="speakText('gameDevText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Game development combines creativity, technology, and storytelling to create interactive
+                    experiences that entertain, educate, and inspire.</strong> From simple 2D puzzles to complex 3D
+                worlds, game development teaches programming, graphic design, user experience, and project management
+                skills. It's a multidisciplinary field that brings together artists, programmers, designers, and
+                storytellers.
+            </p>
+
+            <p>
+                Modern game development tools have made creating games more accessible than ever. You can start with
+                visual programming interfaces, drag-and-drop game engines, and pre-built assets while learning the
+                fundamentals of game design, character development, level creation, and user engagement. As you
+                progress, you'll dive into coding, 3D modeling, animation, and advanced game mechanics.
+            </p>
+
+            <p>
+                Whether you dream of creating the next indie hit, educational games, or simply want to understand how
+                your favorite games work, game development offers endless possibilities for creativity and innovation.
+                Learn to build characters, design levels, program gameplay mechanics, and publish your creations for
+                others to enjoy.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.codecademy.com/learn/learn-game-development" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Game Development
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Web Development Detail Screen -->
+    <div id="webDevDetailScreen" class="screen">
+        <h2>💻 Web Development - Build the Digital World</h2>
+        <div class="subject-detail-content" id="webDevText">
+            <button class="tts-btn" onclick="speakText('webDevText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Web development is the art and science of creating websites and applications that power our
+                    digital world.</strong> From simple personal blogs to complex social networks, web development
+                skills enable you to bring your ideas to life on the internet. It combines technical programming skills
+                with creative design to build functional, beautiful, and user-friendly digital experiences.
+            </p>
+
+            <p>
+                Starting with HTML, CSS, and JavaScript, you'll learn to structure content, style interfaces, and add
+                interactivity. As you advance, you'll explore frameworks, databases, server-side programming, and modern
+                development tools that professional developers use daily. Web development offers multiple career paths
+                including front-end development, back-end engineering, full-stack development, and specialized roles in
+                user experience and design.
+            </p>
+
+            <p>
+                The web development community is known for its collaborative spirit and abundant learning resources.
+                Whether you want to build your portfolio, start a tech career, or create the next big web application,
+                mastering web development opens doors to countless opportunities in our increasingly digital world.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.freecodecamp.org/learn" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Web Development
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Video Editing Detail Screen -->
+    <div id="videoEditingDetailScreen" class="screen">
+        <h2>🎬 Video Editing - Tell Stories Through Video</h2>
+        <div class="subject-detail-content" id="videoEditingText">
+            <button class="tts-btn" onclick="speakText('videoEditingText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Video editing is the process of manipulating and rearranging video shots to create new work,
+                    transforming raw footage into compelling stories.</strong> From social media content to documentary
+                films, video editing skills are essential in our visual-centric digital age. It combines technical
+                proficiency with artistic vision to craft narratives that inform, entertain, and inspire audiences.
+            </p>
+
+            <p>
+                Modern video editing software provides powerful tools for cutting, transitions, color correction, audio
+                mixing, and special effects. You'll learn to structure narratives, pace your edits, synchronize audio
+                and video, and apply visual effects that enhance storytelling. Understanding editing principles like
+                continuity, rhythm, and emotional impact helps create professional-quality content regardless of your
+                chosen platform.
+            </p>
+
+            <p>
+                Whether you aspire to create YouTube content, documentary films, marketing videos, or simply want to
+                preserve family memories beautifully, video editing skills empower you to share your vision with the
+                world. Master the techniques that professional editors use to create engaging, polished video content.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.youtube.com/watch?v=J_Dd1F9l1fU&list=PLr6-GrHTrSmmCtOqnbm3m3N2XBm2VvWIT"
+                    target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Learn Video Editing
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Graphic Design Detail Screen -->
+    <div id="graphicDesignDetailScreen" class="screen">
+        <h2>🎨 Graphic Design - Visual Communication Mastery</h2>
+        <div class="subject-detail-content" id="graphicDesignText">
+            <button class="tts-btn" onclick="speakText('graphicDesignText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Graphic design is the art of visual communication, combining images, text, and ideas to convey
+                    information and create impact.</strong> From brand logos and marketing materials to user interfaces
+                and social media graphics, good design is everywhere in our visual world. It combines artistic
+                creativity with strategic thinking to solve communication challenges and influence how people perceive
+                and interact with content.
+            </p>
+
+            <p>
+                Learning graphic design involves understanding color theory, typography, composition, branding, and
+                digital tools. You'll explore design principles like balance, contrast, hierarchy, and unity while
+                mastering software like Adobe Creative Suite or free alternatives. Beyond technical skills, you'll
+                develop an eye for aesthetics and learn to think conceptually about visual problem-solving.
+            </p>
+
+            <p>
+                Whether you want to pursue a creative career, enhance your professional skills, or simply express
+                yourself visually, graphic design provides powerful tools for communication. Create stunning visuals
+                that capture attention, convey messages effectively, and leave lasting impressions on your audience.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.canva.com/design/play" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Designing
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Cooking Basics Detail Screen -->
+    <div id="cookingDetailScreen" class="screen">
+        <h2>👨‍🍳 Cooking Basics - Essential Kitchen Skills</h2>
+        <div class="subject-detail-content" id="cookingText">
+            <button class="tts-btn" onclick="speakText('cookingText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Cooking is both an essential life skill and a creative outlet that nourishes both body and
+                    soul.</strong> Mastering basic cooking techniques empowers you to create healthy, delicious meals,
+                save money, and impress friends and family with your culinary creations. From knife skills and food
+                safety to flavor combinations and presentation, cooking basics provide the foundation for a lifetime of
+                enjoyable meal preparation.
+            </p>
+
+            <p>
+                Understanding fundamental cooking methods like sautéing, roasting, boiling, and steaming opens up
+                endless possibilities in the kitchen. You'll learn about ingredient selection, meal planning, nutrition
+                basics, and how to adapt recipes to your taste preferences and dietary needs. Cooking at home also
+                promotes healthier eating habits and can be a relaxing, meditative activity that brings people together.
+            </p>
+
+            <p>
+                Whether you're a complete beginner or looking to expand your repertoire, mastering cooking basics builds
+                confidence and independence. Discover the joy of creating meals from scratch, experimenting with
+                flavors, and sharing delicious food with the people you care about.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.allrecipes.com/recipes/84/healthy-recipes/" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Cooking
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Photography Detail Screen -->
+    <div id="photographyDetailScreen" class="screen">
+        <h2>📸 Photography - Capture Life's Moments</h2>
+        <div class="subject-detail-content" id="photographyText">
+            <button class="tts-btn" onclick="speakText('photographyText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Photography is the art of capturing light to create images that tell stories, preserve memories,
+                    and express artistic vision.</strong> From smartphone snapshots to professional portraits,
+                photography allows us to document our world, share experiences, and see familiar subjects in new ways.
+                It combines technical knowledge of cameras and lighting with creative composition and timing to create
+                compelling visual narratives.
+            </p>
+
+            <p>
+                Learning photography involves understanding exposure, composition, lighting, and post-processing
+                techniques. You'll explore different genres like portrait, landscape, street, and macro photography
+                while developing your unique style. Understanding camera settings, lens choices, and lighting conditions
+                gives you creative control over your images, whether you're shooting with a professional camera or a
+                smartphone.
+            </p>
+
+            <p>
+                Whether you want to document travels, capture family moments, pursue photography as a career, or simply
+                see the world more creatively, photography skills help you preserve memories and share your unique
+                perspective. Master the techniques that transform ordinary scenes into extraordinary photographs.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.youtube.com/watch?v=J_Dd1F9l1fU&list=PLr6-GrHTrSmmCtOqnbm3m3N2XBm2VvWIT"
+                    target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Learn Photography
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Music Production Detail Screen -->
+    <div id="musicProductionDetailScreen" class="screen">
+        <h2>🎵 Music Production - Create Your Sound</h2>
+        <div class="subject-detail-content" id="musicProductionText">
+            <button class="tts-btn" onclick="speakText('musicProductionText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Music production is the process of creating, recording, and manipulating audio to produce
+                    finished musical works.</strong> From bedroom producers crafting electronic tracks to professional
+                studios recording full bands, music production combines technical audio engineering with creative
+                artistic vision. Modern digital tools have democratized music creation, allowing anyone with a computer
+                to produce professional-quality music.
+            </p>
+
+            <p>
+                Learning music production involves understanding digital audio workstations (DAWs), MIDI programming,
+                audio recording, mixing, and mastering techniques. You'll explore sound design, arrangement, effects
+                processing, and the technical aspects of creating polished, radio-ready tracks. Understanding music
+                theory, rhythm, and harmony helps create more sophisticated compositions, while technical skills bring
+                your musical ideas to life.
+            </p>
+
+            <p>
+                Whether you aspire to produce chart-topping hits, create soundtracks for media, or simply express
+                yourself musically, music production provides the tools to share your sonic vision with the world.
+                Transform your musical ideas into polished productions that captivate listeners and express your unique
+                artistic voice.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.soundtrap.com" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Creating Music
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Creative Writing Detail Screen -->
+    <div id="creativeWritingDetailScreen" class="screen">
+        <h2>✍️ Creative Writing - Unleash Your Imagination</h2>
+        <div class="subject-detail-content" id="creativeWritingText">
+            <button class="tts-btn" onclick="speakText('creativeWritingText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Creative writing is the art of using imagination and creativity to express ideas and stories
+                    through written words.</strong> From poetry and short stories to novels and screenplays, creative
+                writing allows you to explore different worlds, characters, and perspectives while developing your
+                unique voice as a writer. It combines technical writing skills with artistic expression to create works
+                that entertain, inspire, and provoke thought.
+            </p>
+
+            <p>
+                Learning creative writing involves understanding narrative structure, character development, dialogue,
+                descriptive language, and various literary techniques. You'll explore different genres and styles, from
+                realistic fiction to fantasy, science fiction, and creative nonfiction. Understanding plot development,
+                pacing, theme, and voice helps create compelling stories that resonate with readers and effectively
+                convey your intended message.
+            </p>
+
+            <p>
+                Whether you dream of publishing novels, writing poetry, creating compelling content, or simply want to
+                express yourself more creatively, creative writing skills provide powerful tools for communication and
+                self-expression. Discover the joy of crafting stories that transport readers to new worlds and leave
+                lasting impressions.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.coursera.org/browse/arts-and-humanities/creative-writing" target="_blank"
+                    class="ar-button" style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Writing
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Digital Marketing Detail Screen -->
+    <div id="digitalMarketingDetailScreen" class="screen">
+        <h2>📊 Digital Marketing - Master Online Promotion</h2>
+        <div class="subject-detail-content" id="digitalMarketingText">
+            <button class="tts-btn" onclick="speakText('digitalMarketingText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Digital marketing encompasses all marketing efforts that use electronic devices and the internet
+                    to connect with current and prospective customers.</strong> From search engine optimization and
+                social media marketing to email campaigns and content creation, digital marketing helps businesses reach
+                their target audience where they spend most of their time - online. It combines creativity with data
+                analysis to create effective promotional strategies.
+            </p>
+
+            <p>
+                Learning digital marketing involves understanding various channels including SEO, social media
+                platforms, pay-per-click advertising, content marketing, and analytics tools. You'll explore how to
+                create compelling content, optimize websites for search engines, build social media presence, and
+                measure campaign effectiveness. Understanding consumer behavior, market research, and branding
+                principles helps create integrated marketing strategies that drive results.
+            </p>
+
+            <p>
+                Whether you want to promote your own business, pursue a marketing career, or simply understand how
+                online promotion works, digital marketing skills are essential in today's business landscape. Master the
+                techniques that successful brands use to build awareness, generate leads, and convert prospects into
+                customers.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://learndigital.withgoogle.com/digitalgarage" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Marketing
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Entrepreneurship Detail Screen -->
+    <div id="entrepreneurshipDetailScreen" class="screen">
+        <h2>🚀 Entrepreneurship - Build Your Business Dream</h2>
+        <div class="subject-detail-content" id="entrepreneurshipText">
+            <button class="tts-btn" onclick="speakText('entrepreneurshipText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Entrepreneurship is the process of identifying opportunities, taking calculated risks, and
+                    building businesses that solve problems and create value.</strong> From small side hustles to
+                scalable startups, entrepreneurship empowers individuals to turn ideas into reality, create employment,
+                and drive economic growth. It combines creativity, business acumen, and resilience to navigate
+                challenges and build sustainable ventures.
+            </p>
+
+            <p>
+                Learning entrepreneurship involves understanding business planning, market research, financial
+                management, marketing strategies, and leadership skills. You'll explore how to validate business ideas,
+                secure funding, build teams, and scale operations. Understanding customer needs, competitive analysis,
+                and innovation principles helps create businesses that stand out in crowded markets and adapt to
+                changing conditions.
+            </p>
+
+            <p>
+                Whether you have a specific business idea or simply want to develop an entrepreneurial mindset, these
+                skills help you identify opportunities, take initiative, and create value in any context. Learn to think
+                like an entrepreneur and build the foundation for business success.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.coursera.org/browse/business/entrepreneurship" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Building
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Yoga & Wellness Detail Screen -->
+    <div id="yogaWellnessDetailScreen" class="screen">
+        <h2>🧘 Yoga & Wellness - Mind-Body Harmony</h2>
+        <div class="subject-detail-content" id="yogaWellnessText">
+            <button class="tts-btn" onclick="speakText('yogaWellnessText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Yoga and wellness practices integrate physical movement, breathing techniques, and meditation to
+                    promote overall health and inner peace.</strong> From ancient yoga traditions to modern mindfulness
+                practices, these disciplines help reduce stress, improve flexibility, build strength, and cultivate
+                mental clarity. They offer holistic approaches to health that address both physical and mental
+                well-being.
+            </p>
+
+            <p>
+                Learning yoga and wellness involves understanding different yoga styles, meditation techniques,
+                breathing exercises, and mindfulness practices. You'll explore how to safely perform poses, sequence
+                practices for specific goals, and integrate wellness habits into daily life. Understanding anatomy,
+                physiology, and the mind-body connection helps create sustainable practices that support long-term
+                health.
+            </p>
+
+            <p>
+                Whether you seek stress relief, physical fitness, mental clarity, or spiritual growth, yoga and wellness
+                practices provide tools for navigating life's challenges with greater ease and awareness. Discover
+                practices that nourish your body, calm your mind, and connect you with your inner wisdom.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.yogawithadriene.com" target="_blank" class="ar-button"
+                    style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Practicing
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+    <!-- Financial Literacy Detail Screen -->
+    <div id="financialLiteracyDetailScreen" class="screen">
+        <h2>💰 Financial Literacy - Master Your Money</h2>
+        <div class="subject-detail-content" id="financialLiteracyText">
+            <button class="tts-btn" onclick="speakText('financialLiteracyText')">
+                🔊 Listen
+            </button>
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Financial literacy is the ability to understand and effectively use various financial skills,
+                    including personal financial management, budgeting, and investing.</strong> In an increasingly
+                complex financial world, understanding how money works is essential for making informed decisions,
+                achieving financial goals, and building long-term wealth. It empowers individuals to take control of
+                their financial future and avoid common pitfalls.
+            </p>
+
+            <p>
+                Learning financial literacy involves understanding budgeting, saving, investing, credit management, and
+                financial planning. You'll explore concepts like compound interest, risk management, diversification,
+                and retirement planning. Understanding different investment vehicles, tax implications, and economic
+                principles helps make informed decisions about spending, saving, and growing your money effectively.
+            </p>
+
+            <p>
+                Whether you're just starting your financial journey or looking to optimize your existing strategies,
+                financial literacy provides the foundation for financial independence and security. Master the skills
+                that help you make smart money decisions, build wealth, and achieve your financial goals.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="https://www.khanacademy.org/college-careers-more/personal-finance" target="_blank"
+                    class="ar-button" style="display: inline-block; text-decoration: none; color: white;">
+                    <span class="material-icons">open_in_new</span> Start Learning Finance
+                </a>
+            </div>
+        </div>
+        <button onclick="showScreen('BeyondsScreen')">Back to Beyond Academics</button>
+    </div>
+
+
+
+    <!-- Physics with COMPLETE Content -->
+    <div id="physicsScreen" class="screen">
+        <h1>⚡ Physics Topics</h1>
+
+        <div class="google-search-box">
+            <input type="text" class="google-search-input" id="physicsSearchInput"
+                placeholder="Search Google for physics resources...">
+            <button class="google-search-btn" onclick="performTopicSearch('physics')">
+                <span class="material-icons">search</span>
+            </button>
+        </div>
+
+        <div class="google-results" id="physicsGoogleResults" style="display: none;">
+            <div id="physicsSearchResults"></div>
+        </div>
+
+        <div class="subject-card thermo-card" onclick="showScreen('thermodynamics')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">whatshot</span>
+                <h2 class="card-title">Thermodynamics</h2>
+            </div>
+            <p class="card-lessons">4 Lessons</p>
+            <p class="card-description">Heat, temperature, and energy transfer in action.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/SM5SnbKj3Ro?si=9f72YLqfC1KVIYkU')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+        <div class="subject-card magnetism-card" onclick="showScreen('magnetism')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">explore</span>
+                <h2 class="card-title">Magnetism</h2>
+            </div>
+            <p class="card-lessons">3 Lessons</p>
+            <p class="card-description">Discover fields, poles, and magnetic forces.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/1mgQCnAEHJ8?si=H8ASi52n1zQDYyQt')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+
+        </div>
+        <div class="subject-card motion-card" onclick="showScreen('lawsOfMotion')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">directions_run</span>
+                <h2 class="card-title">Laws of Motion</h2>
+            </div>
+            <p class="card-lessons">5 Lessons</p>
+            <p class="card-description">Newton's laws explained with interactive AR.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/BP6DLEg54_0?si=w_crNLfAAd6nkgSE')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+
+        </div>
+        <div class="subject-card friction-card" onclick="showScreen('frictionalForce')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">gesture</span>
+                <h2 class="card-title">Frictional Force</h2>
+            </div>
+            <p class="card-lessons">3 Lessons</p>
+            <p class="card-description">Understand surfaces, grip, and resistance.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/SRfQAd8gsYk?si=YbwToxolPYL9Mz2Y')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+
+        </div>
+        <button onclick="showScreen('menuScreen')">Back</button>
+    </div>
+
+    <!-- Physics - Thermodynamics with COMPLETE Content -->
+    <div id="thermodynamics" class="screen">
+        <h2>🔥 Thermodynamics - The Science of Heat and Energy</h2>
+        <div class="subject-detail-content" id="therText">
+
+            <button class="tts-btn" onclick="speakText('therText')">
+                🔊 Listen thermodynamic
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+
+
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="thermoSearchInput"
+                    placeholder="Search Google for thermodynamics resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('thermodynamics')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="thermoGoogleResults" style="display: none;">
+                <div id="thermoSearchResults"></div>
+            </div>
+
+            <p class="info-box">
+                <strong>What is Thermodynamics?</strong><br><br>
+                Thermodynamics is the branch of physics that deals with heat, temperature, and energy transfer. It helps
+                us
+                understand how energy moves between objects and why some processes happen naturally while others
+                don't.<br><br>
+
+                <strong>The Four Laws of Thermodynamics:</strong><br><br>
+
+                <strong>1. Zeroth Law - Temperature Balance</strong><br>
+                If two objects are each in thermal equilibrium with a third object, they are in thermal equilibrium with
+                each other. This law helps us define temperature and explains why objects eventually reach the same
+                temperature when placed together.<br><br>
+
+                <strong>2. First Law - Energy Conservation</strong><br>
+                Energy cannot be created or destroyed, only transformed from one form to another. When you heat
+                something,
+                you're adding energy. When something cools, it's releasing energy. The total energy in the universe
+                remains
+                constant.<br><br>
+
+                <strong>3. Second Law - Heat Flow</strong><br>
+                Heat naturally flows from hot objects to cold objects. This is why your hot chocolate cools down and
+                your
+                ice cream melts. This law explains why processes have a preferred direction.<br><br>
+
+                <strong>4. Third Law - Absolute Zero</strong><br>
+                At absolute zero (0 Kelvin or -273.15°C), a perfect crystal has zero entropy (disorder). This is the
+                coldest
+                possible temperature.
+            </p>
+        </div>
+        <button onclick="showScreen('physicsScreen')">Back</button>
+    </div>
+
+    <!-- Physics - Magnetism with COMPLETE Content -->
+    <div id="magnetism" class="screen">
+        <h2>🧲 Magnetism - The Invisible Force</h2>
+        <div class="subject-detail-content" id="magnText">
+
+            <button class="tts-btn" onclick="speakText('magnText')">
+                🔊 Listen magnitism
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="magnetismSearchInput"
+                    placeholder="Search Google for magnetism resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('magnetism')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="magnetismGoogleResults" style="display: none;">
+                <div id="magnetismSearchResults"></div>
+            </div>
+
+            <p class="info-box">
+                <strong>What is Magnetism?</strong><br><br>
+                Magnetism is a special force that can pull objects closer (attract) or push them away (repel) without
+                touching them. This happens with objects that contain magnetic materials like iron, nickel, or
+                cobalt.<br><br>
+
+                <strong>Magnetic Fields</strong><br>
+                Every magnet has an invisible area around it called a magnetic field. If a magnetic object enters this
+                field, the magnet will attract it. The field is strongest near the magnet's poles.<br><br>
+
+                <strong>Magnetic Poles</strong><br>
+                Every magnet has two poles: North and South<br>
+                • Like poles repel (North-North or South-South)<br>
+                • Opposite poles attract (North-South)
+            </p>
+            <button onclick="showScreen('physicsScreen')">Back</button>
+        </div>
+    </div>
+
+    <!-- Physics - Laws of Motion with COMPLETE Content -->
+    <div id="lawsOfMotion" class="screen">
+        <h2>⚽ Newton's Laws of Motion</h2>
+        <div class="subject-detail-content" id="lawsText">
+
+            <button class="tts-btn" onclick="speakText('lawsText')">
+                🔊 Listen laws of motion
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="motionSearchInput"
+                    placeholder="Search Google for motion resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('newton motion laws')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="motionGoogleResults" style="display: none;">
+                <div id="motionSearchResults"></div>
+            </div>
+
+            <p class="info-box">
+                <strong>The Foundation of Classical Physics</strong><br><br>
+                Sir Isaac Newton formulated three fundamental laws that describe how objects move and respond to forces.
+                These laws form the foundation of classical mechanics and help us understand everything from falling
+                apples
+                to orbiting planets.
+            </p>
+            <button onclick="showScreen('physicsScreen')">Back</button>
+        </div>
+    </div>
+
+    <!-- Physics - Frictional Force with COMPLETE Content -->
+    <div id="frictionalForce" class="screen">
+        <h2>🤝 Frictional Force - The Resistance Between Surfaces</h2>
+        <div class="subject-detail-content" id="fricText">
+
+            <button class="tts-btn" onclick="speakText('fricText')">
+                🔊 Listen frictional force
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="frictionSearchInput"
+                    placeholder="Search Google for friction resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('friction physics')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="frictionGoogleResults" style="display: none;">
+                <div id="frictionSearchResults"></div>
+            </div>
+
+            <p class="info-box">
+                <strong>What is Friction?</strong><br><br>
+                Friction is a resistive force that acts opposite to the direction of motion between two surfaces in
+                contact.
+            </p>
+            <button onclick="showScreen('physicsScreen')">Back</button>
+        </div>
+    </div>
+
+    <!-- Chemistry Screen -->
+    <div id="chemistryScreen" class="screen">
+        <h2>⚗️ Chemistry Topics</h2>
+
+        <div class="google-search-box">
+            <input type="text" class="google-search-input" id="chemistrySearchInput"
+                placeholder="Search Google for chemistry resources...">
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR('https://share.google/5l5enmzpANBwz8QCF')">
+                <span class="material-icons">view_in_ar</span> View in 3D
+            </button>
+
+        </div>
+
+        <div class="google-results" id="chemistryGoogleResults" style="display: none;">
+            <div id="chemistrySearchResults"></div>
+        </div>
+
+        <div class="subject-card atomic-card" onclick="showScreen('atomicStructure')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">atom</span>
+                <h2 class="card-title">Atomic Structure</h2>
+            </div>
+            <p class="card-lessons">5 Lessons</p>
+            <p class="card-description">Explore the building blocks of matter - protons, neutrons, and electrons.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/NtDT1QXNgBQ?si=JfgTLul8fMDsYvcx')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+        <div class="subject-card periodic-card" onclick="showScreen('periodicTable')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">table_chart</span>
+                <h2 class="card-title">Periodic Table</h2>
+            </div>
+            <p class="card-lessons">4 Lessons</p>
+            <p class="card-description">Discover the organization of elements and their properties.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/EBsLt_1XD30?si=a5wPh93E8tI0ZQxE')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+
+        <div class="subject-card environmental-card" onclick="showScreen('environmentalChemistry')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">eco</span>
+                <h2 class="card-title">Environmental Chemistry</h2>
+            </div>
+            <p class="card-lessons">4 Lessons</p>
+            <p class="card-description">Understand chemical processes in the environment and pollution.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/YsQQSWZiN0Q?si=3x2FvPK9FOB4iBkU')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+        <button onclick="showScreen('menuScreen')">Back</button>
+    </div>
+
+    <!-- Atomic Structure Detail Screen -->
+    <div id="atomicStructure" class="screen">
+        <h2>⚛️ Atomic Structure - The Building Blocks of Matter</h2>
+        <div class="subject-detail-content" id="atomicText">
+
+            <button class="tts-btn" onclick="speakText('atomicText')">
+                🔊 Listen Atomic Structure
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="atomicSearchInput"
+                    placeholder="Search Google for atomic structure resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('atomic structure')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="atomicGoogleResults" style="display: none;">
+                <div id="atomicSearchResults"></div>
+            </div>
+
+            <h2>🔹 ATOMIC STRUCTURE</h2>
+
+            <p>
+                <b>Definition:</b><br>
+                Atomic structure refers to the arrangement of
+                <b>sub-atomic particles</b> (protons, neutrons, and electrons)
+                inside an atom and the way these particles are organized
+                around the <b>nucleus</b>.
+            </p>
+
+            <hr>
+
+            <h2>🔹 STRUCTURE OF AN ATOM</h2>
+
+            <p>An atom consists of two main parts:</p>
+
+            <h3>1️⃣ Nucleus</h3>
+            <ul>
+                <li>➤ Located at the center of the atom</li>
+                <li>➤ Contains protons and neutrons</li>
+                <li>➤ Very small but very heavy</li>
+                <li>➤ Has a positive charge</li>
+            </ul>
+
+            <hr>
+
+            <h3>2️⃣ Extra-Nuclear Region</h3>
+            <ul>
+                <li>➤ Region around the nucleus</li>
+                <li>➤ Contains electrons</li>
+                <li>➤ Electrons move in energy levels (shells)</li>
+            </ul>
+
+            <hr>
+
+            <h2>🔹 ATOMIC NUMBER (Z)</h2>
+            <ul>
+                <li>➤ Number of protons in an atom</li>
+                <li>➤ Determines the identity of an element</li>
+            </ul>
+
+            <p><b>Example:</b> Carbon → Z = 6</p>
+
+            <hr>
+
+            <h2>🔹 MASS NUMBER (A)</h2>
+            <ul>
+                <li>➤ Total number of protons and neutrons</li>
+            </ul>
+
+            <p><b>Formula:</b> A = p + n</p>
+
+            <hr>
+
+            <h2>🔹 ISOTOPES</h2>
+            <ul>
+                <li>➤ Same atomic number</li>
+                <li>➤ Different mass numbers</li>
+            </ul>
+
+            <p><b>Example:</b> Chlorine → Cl-35, Cl-37</p>
+
+            <p><b>Uses of Isotopes:</b></p>
+            <ul>
+                <li>➤ C-14 → Age determination</li>
+                <li>➤ I-131 → Medical treatment</li>
+            </ul>
+
+            <hr>
+
+            <h2>🔹 ISOBARS</h2>
+            <ul>
+                <li>➤ Same mass number</li>
+                <li>➤ Different atomic numbers</li>
+            </ul>
+
+            <p><b>Example:</b> Ca-40 and Ar-40</p>
+
+            <hr>
+
+            <h2>🔹 ISOTONES</h2>
+            <ul>
+                <li>➤ Same number of neutrons</li>
+                <li>➤ Different atomic numbers</li>
+            </ul>
+
+            <p><b>Example:</b> C-14 and N-15</p>
+
+            <hr>
+
+            <h2>🔹 ATOMIC MASS</h2>
+            <ul>
+                <li>➤ Average mass of an element considering isotopes</li>
+                <li>➤ Expressed in atomic mass unit (amu)</li>
+            </ul>
+        </div>
+        <button onclick="showScreen('chemistryScreen')">Back to Chemistry</button>
+    </div>
+
+    <!-- Periodic Table Detail Screen -->
+    <div id="periodicTable" class="screen">
+        <h2>🧪 Periodic Table - The Organization of Elements</h2>
+        <div class="subject-detail-content" id="periodicText">
+
+            <button class="tts-btn" onclick="speakText('periodicText')">
+                🔊 Listen Periodic Table
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="periodicSearchInput"
+                    placeholder="Search Google for periodic table resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('periodic table')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="periodicGoogleResults" style="display: none;">
+                <div id="periodicSearchResults"></div>
+            </div>
+
+            <h2>🔹 PERIODIC TABLE</h2>
+
+            <p>
+                <b>Definition:</b><br>
+                The Periodic Table is a tabular arrangement of elements based on their
+                <b>atomic numbers</b>, <b>electronic configuration</b>, and
+                <b>recurring chemical properties</b>.
+            </p>
+
+            <hr>
+
+            <h2>🔹 STRUCTURE OF THE PERIODIC TABLE</h2>
+
+            <h3>1) Periods (Horizontal Rows)</h3>
+            <ul>
+                <li>➤ There are <b>7 periods</b></li>
+                <li>➤ Elements in the same period have the same number of <b>electron shells</b></li>
+                <li>➤ Atomic number increases from <b>left to right</b></li>
+            </ul>
+
+            <p><b>Example:</b><br>
+                ➤ Period 2 → Li, Be, B, C, N, O, F, Ne
+            </p>
+
+            <hr>
+
+            <h3>2) Groups (Vertical Columns)</h3>
+            <ul>
+                <li>➤ There are <b>18 groups</b></li>
+                <li>➤ Elements in the same group have the same number of <b>valence electrons</b></li>
+                <li>➤ They show <b>similar chemical properties</b></li>
+            </ul>
+
+            <p><b>Example:</b><br>
+                ➤ Group 1 (Alkali Metals) → Li, Na, K
+            </p>
+
+            <hr>
+
+            <h2>🔹 CLASSIFICATION OF ELEMENTS</h2>
+
+            <h3>1) Metals</h3>
+            <ul>
+                <li>➤ Good conductors of heat and electricity</li>
+                <li>➤ Malleable and ductile</li>
+            </ul>
+            <p><b>Examples:</b> Iron (Fe), Copper (Cu)</p>
+
+            <hr>
+
+            <h3>2) Non-Metals</h3>
+            <ul>
+                <li>➤ Poor conductors of electricity</li>
+                <li>➤ Brittle in solid state</li>
+            </ul>
+            <p><b>Examples:</b> Oxygen (O), Nitrogen (N)</p>
+
+            <hr>
+
+            <h3>3) Metalloids</h3>
+            <ul>
+                <li>➤ Show properties of both metals and non-metals</li>
+            </ul>
+            <p><b>Examples:</b> Silicon (Si), Germanium (Ge)</p>
+
+            <hr>
+
+            <h2>🔹 BLOCKS OF THE PERIODIC TABLE</h2>
+
+            <p>
+                Elements are divided into blocks based on the
+                <b>subshell</b> in which the <b>last electron enters</b>.
+            </p>
+
+            <h3>1) s-Block</h3>
+            <ul>
+                <li>➤ Groups 1 and 2</li>
+                <li>➤ Highly reactive metals</li>
+            </ul>
+
+            <hr>
+
+            <h3>2) p-Block</h3>
+            <ul>
+                <li>➤ Groups 13 to 18</li>
+                <li>➤ Includes metals, non-metals, and metalloids</li>
+            </ul>
+
+            <hr>
+
+            <h3>3) d-Block (Transition Elements)</h3>
+            <ul>
+                <li>➤ Groups 3 to 12</li>
+                <li>➤ Show variable valency</li>
+                <li>➤ Form coloured compounds</li>
+            </ul>
+
+            <hr>
+
+            <h3>4) f-Block (Inner Transition Elements)</h3>
+            <ul>
+                <li>➤ Lanthanides and Actinides</li>
+                <li>➤ Placed separately at the bottom of the periodic table</li>
+            </ul>
+        </div>
+        <button onclick="showScreen('chemistryScreen')">Back to Chemistry</button>
+    </div>
+
+
+
+    <!-- Environmental Chemistry Detail Screen -->
+    <div id="environmentalChemistry" class="screen">
+        <h2>🌍 Environmental Chemistry - Chemistry of the Environment</h2>
+        <div class="subject-detail-content" id="envChemText">
+
+            <button class="tts-btn" onclick="speakText('envChemText')">
+                🔊 Listen Environmental Chemistry
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <div class="google-search-box">
+                <input type="text" class="google-search-input" id="envChemSearchInput"
+                    placeholder="Search Google for environmental chemistry resources...">
+                <button class="google-search-btn" onclick="performTopicSearch('environmental chemistry')">
+                    <span class="material-icons">search</span>
+                </button>
+            </div>
+
+            <div class="google-results" id="envChemGoogleResults" style="display: none;">
+                <div id="envChemSearchResults"></div>
+            </div>
+            <h2>Biochemistry and Environmental Chemistry</h2>
+
+            <hr>
+
+            <h3>🧬 Biochemistry</h3>
+            <p>
+                <b>Biochemistry</b> is the branch of science that studies the chemical substances and reactions
+                occurring in living organisms, explaining how chemistry supports life.
+            </p>
+
+            <h4>Biomolecules</h4>
+            <ul>
+                <li><b>Carbohydrates</b> – Organic compounds (C, H, O); main energy source</li>
+                <li><b>Proteins</b> – Made of amino acids; growth and repair</li>
+                <li><b>Lipids</b> – Energy storage and cell structure</li>
+                <li><b>Nucleic Acids</b> – Genetic material
+                    <ul>
+                        <li>DNA – Stores genetic information</li>
+                        <li>RNA – Protein synthesis</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h4>Enzymes</h4>
+            <p>
+                Enzymes are <b>biological catalysts</b> that speed up chemical reactions without being consumed.
+            </p>
+
+            <h4>Metabolism</h4>
+            <ul>
+                <li><b>Anabolism</b> – Building reactions</li>
+                <li><b>Catabolism</b> – Breaking down reactions</li>
+            </ul>
+
+            <hr>
+
+            <h3>🌍 Environmental Chemistry</h3>
+            <p>
+                Environmental chemistry studies the effect of chemicals on air, water, soil, and living organisms.
+            </p>
+
+            <h4>Major Environmental Issues</h4>
+            <ul>
+                <li><b>Air Pollution</b> – Causes breathing problems, acid rain, global warming</li>
+                <li><b>Water Pollution</b> – Aquatic life loss; unsafe drinking water</li>
+                <li><b>Greenhouse Effect</b> – Heat trapping by CO₂, CH₄ → climate change</li>
+                <li><b>Soil Pollution</b> – Fertilizers, pesticides, plastics reduce soil fertility</li>
+                <li><b>Waste Management</b> – Safe disposal and recycling
+                    <ul>
+                        <li>Biodegradable</li>
+                        <li>Non-biodegradable</li>
+                    </ul>
+                </li>
+            </ul>
+
+        </div>
+        <button onclick="showScreen('chemistryScreen')">Back to Chemistry</button>
+    </div>
+
+
+
+    <!-- 🔥 ONLY ENDLESS QUIZ GAME - In Games Section -->
+    <div id="endlessQuiz" class="screen">
+        <h1>♾️ Endless Quiz Challenge</h1>
+
+        <div class="endless-quiz-container">
+            <div class="quiz-stats">
+                <div class="quiz-stat">
+                    <div class="quiz-stat-value" id="currentStreak">0</div>
+                    <div class="quiz-stat-label">Current Streak</div>
+                </div>
+                <div class="quiz-stat">
+                    <div class="quiz-stat-value" id="totalQuestions">0</div>
+                    <div class="quiz-stat-label">Total Questions</div>
+                </div>
+                <div class="quiz-stat">
+                    <div class="quiz-stat-value" id="accuracy">100%</div>
+                    <div class="quiz-stat-label">Accuracy</div>
+                </div>
+                <div class="quiz-stat">
+                    <div class="quiz-stat-value" id="level">1</div>
+                    <div class="quiz-stat-label">Level</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="difficulty-indicator difficulty-easy" id="difficultyBadge">EASY</div>
+
+            <div class="question-display" id="questionDisplay">
+                Press Start to begin the endless quiz challenge!
+            </div>
+
+            <div class="answer-options" id="answerOptions">
+                <!-- Answer buttons will be generated here -->
+            </div>
+
+            <div style="text-align: center; margin: 20px 0;">
+                <button onclick="startEndlessQuiz()" id="startBtn">Start Quiz</button>
+                <button onclick="pauseQuiz()" id="pauseBtn" style="display: none;">Pause</button>
+                <button onclick="resetQuiz()" id="resetBtn">Reset</button>
+            </div>
+
+            <div id="feedback" style="margin-top: 20px; font-weight: 600; min-height: 30px;"></div>
+        </div>
+
+        <button onclick="showScreen('menuScreen')">Back to Home</button>
+    </div>
+
+
+    <!-- Social Science Screen - Now with direct navigation -->
+    <div id="socialScienceScreen" class="screen">
+        <h2> 👥 Social Science - Understanding Society</h2>
+
+        <div class="subject-card history-card" onclick="showScreen('historyDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">history</span>
+                <h2 class="card-title">History</h2>
+            </div>
+            <p class="card-description">Journey through time and explore civilizations.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtube.com/shorts/51UdJfr96pM?si=Vasoj3iRKQxUAUgz')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+        <div class="subject-card geography-card" onclick="showScreen('geographyDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">public</span>
+                <h2 class="card-title">Geography</h2>
+            </div>
+            <p class="card-description">Explore our planet's physical features and human settlements.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/y-I4YxztOrU?si=cx60vlufRJWfIc7q')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+        <!-- Add these new cards to the Social Science Screen section, after the existing Geography card -->
+
+        <!-- Add this after the Geography card in the socialScienceScreen div -->
+
+        <div class="subject-card" style="background: rgba(156, 39, 176, 0.3);"
+            onclick="showScreen('civicsDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">account_balance</span>
+                <h2 class="card-title">Civics</h2>
+            </div>
+            <p class="card-description">Understand government, citizenship, and global organizations like BRICS.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtu.be/a04T_iUH7VM?si=CkPD-748VpB0Aeja')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+        <div class="subject-card" style="background: rgba(46, 204, 113, 0.3);"
+            onclick="showScreen('economicsDetailScreen')">
+            <div class="card-title-group">
+                <span class="material-icons card-icon">trending_up</span>
+                <h2 class="card-title">Economics</h2>
+            </div>
+            <p class="card-description">Explore industries, trade, and economic systems that drive nations.</p>
+            <button class="ar-button"
+                onclick="event.stopPropagation(); openAR(' https://youtube.com/shorts/r56Q8bugimE?si=BgGzT-Rfo8heTkDp')">
+                <span class="material-icons">view_in_ar</span> View
+            </button>
+
+        </div>
+
+
+
+
+        <button onclick="showScreen('menuScreen')">Back to Home</button>
+    </div>
+
+    <!-- Geography Detail Screen -->
+    <div id="geographyDetailScreen" class="screen">
+
+        <h2>🌍 Geography - Basics of Solar System </h2>
+        <div class="subject-detail-content" id="geoText">
+
+            <button class="tts-btn" onclick="speakText('geoText')">
+                🔊 Listen geography
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>Geography is the study of Earth's landscapes, peoples, places, and environments...</strong>
+            </p>
+
+
+
+
+            <div class="subject-detail-content">
+                <p><strong>Geography is the study of Earth's landscapes, peoples, places, and environments, and with
+                        Holo
+                        Learn 3D's augmented reality technology, this fascinating subject comes alive like never
+                        before.</strong> Our AR-enhanced geography curriculum transforms traditional map-based learning
+                    into
+                    immersive experiences where students can virtually travel to any location on Earth, from the highest
+                    peaks of the Himalayas to the deepest trenches of the Pacific Ocean. Through interactive 3D models,
+                    learners can explore the intricate relationships between physical geography and human civilization,
+                    understanding how mountains, rivers, and climate patterns have shaped the development of societies
+                    throughout history.</p>
+
+                <p>Our platform leverages cutting-edge AR technology to create virtual field trips that would be
+                    impossible
+                    in traditional classroom settings. Students can walk through the Amazon rainforest, witnessing the
+                    incredible biodiversity and understanding the crucial role this ecosystem plays in global climate
+                    regulation. They can stand at the edge of the Grand Canyon, observing millions of years of
+                    geological
+                    history etched into the rock layers, or explore the polar ice caps to witness firsthand the effects
+                    of
+                    climate change. These immersive experiences create lasting memories and deeper understanding
+                    compared to
+                    textbook-based learning.</p>
+
+                <p>The integration of real-time data transforms static geographical information into dynamic, living
+                    content. Students can observe weather patterns as they develop, track the movement of tectonic
+                    plates,
+                    or monitor urban growth in major cities around the world. They can witness seasonal changes in
+                    different
+                    biomes, understand ocean currents and their impact on climate, or explore the relationship between
+                    elevation and temperature through virtual mountain climbing experiences. This real-world connection
+                    helps students understand that geography is not just about memorizing place names, but about
+                    understanding the dynamic processes that shape our planet.</p>
+
+                <p>Our AR geography modules also emphasize the interconnectedness of global systems. Students can trace
+                    the
+                    path of a river from its source to the sea, understanding how it shapes landscapes and supports
+                    ecosystems along its journey. They can explore how monsoon patterns affect agriculture in Asia, or
+                    how
+                    ocean currents influence weather patterns on different continents. By visualizing these complex
+                    relationships in three dimensions, students develop a more holistic understanding of Earth as a
+                    single,
+                    interconnected system where changes in one area can have far-reaching effects elsewhere.</p>
+
+                <p>The social and cultural aspects of geography are equally emphasized through our platform. Students
+                    can
+                    explore different types of settlements, from ancient cities built around water sources to modern
+                    megacities that have grown along transportation routes. They can understand how geographical factors
+                    influence economic activities, from agriculture and mining to tourism and technology hubs. Cultural
+                    geography comes alive as students explore how different communities have adapted to their
+                    environments,
+                    from the floating villages of Southeast Asia to the nomadic herding cultures of Central Asia. This
+                    comprehensive approach helps students develop global citizenship skills and cultural awareness
+                    essential
+                    for the 21st century.</p>
+
+                <p>Assessment and engagement are enhanced through gamified elements that make learning geography fun and
+                    addictive. Students can earn badges for exploring different continents, complete challenges related
+                    to
+                    climate zones, or participate in virtual treasure hunts that require geographical knowledge. The
+                    platform tracks progress and adapts to individual learning styles, providing personalized
+                    experiences
+                    that cater to visual, auditory, and kinesthetic learners. Parents and educators can monitor progress
+                    through detailed analytics that show not just what students have learned, but how they are thinking
+                    about geographical concepts.</p>
+
+                <p>Looking toward the future, our geography education platform is designed to evolve with emerging
+                    technologies and changing global priorities. As issues like climate change, urbanization, and
+                    resource
+                    management become increasingly critical, our AR experiences help students understand these complex
+                    challenges in an engaging, accessible way. We regularly update our content to include current
+                    events,
+                    from natural disasters to political changes, helping students understand the geographical context of
+                    world events. By combining the timeless principles of geographical study with cutting-edge
+                    technology,
+                    Holo Learn 3D is preparing the next generation of global citizens who will navigate and shape our
+                    interconnected world.</p>
+            </div>
+        </div>
+
+        <button onclick="showScreen('socialScienceScreen')">Back to Social Science</button>
+    </div>
+
+    <!-- History Detail Screen -->
+    <div id="historyDetailScreen" class="screen">
+        <h2>🏛️ History - Important Events of World War II </h2>
+        <div class="subject-detail-content" id="hisText">
+
+            <button class="tts-btn" onclick="speakText('hisText')">
+                🔊 Listen History
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                These three events were crucial moments that drastically changed the course of World War II...
+            </p>
+
+
+
+
+            <div class="subject-detail-content">
+
+                <section>
+                    <p>
+                        These three events were crucial moments that drastically changed the course of World War II,
+                        marking major shifts in the fighting in Europe and the Pacific.
+                    </p>
+
+
+                    <ul>
+
+                        <li>Invasion of Poland</li>
+                        <li>Battle of Britain</li>
+                        <li>Pearl Harbor Attack</li>
+
+                    </ul>
+
+
+
+                </section>
+                <br>
+                <hr> <br>
+
+                <section>
+                    <h2>1. The Invasion of Poland (September 1 – October 6, 1939)</h2>
+
+                    <p>
+                        <strong><i>Overview:</i></strong> The invasion of Poland by Nazi Germany, later joined by the
+                        Soviet
+                        Union,
+                        marked the official start of World War II in Europe.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>Objective:</i></strong> Germany used the revolutionary Blitzkrieg ("Lightning War")
+                        strategy:
+                        fast-moving tanks, motorized troops, and massive air attacks that overwhelmed Polish defenses
+                        very
+                        quickly.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>The Big Deal:</i></strong> This invasion was the action that finally forced Britain
+                        and
+                        France to
+                        declare war on Germany on September 3, 1939. This formal act officially started World War II in
+                        Europe.
+                    </p>
+                </section>
+                <br>
+                <hr> <br>
+
+                <section>
+                    <h2>2. The Battle of Britain (July – October 1940)</h2>
+
+                    <p>
+                        <strong><i>Overview:</i></strong> The Battle of Britain was the first major military campaign
+                        fought
+                        entirely
+                        by air forces, in which the Royal Air Force (RAF) defended the United Kingdom against the
+                        Luftwaffe.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>Objective:</i></strong> Germany needed to crush the RAF and gain control of the skies
+                        so
+                        they could
+                        launch a ground invasion of Great Britain (Operation Sea Lion).
+                    </p> <br>
+
+                    <p>
+                        <strong><i>The Attack:</i></strong> The British used radar technology and strong defense systems
+                        to
+                        successfully
+                        track and shoot down German planes.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>The Big Deal:</i></strong> The RAF successfully defended Britain, proving that
+                        Hitler's
+                        military could
+                        be stopped and defeated. He was forced to cancel his invasion plans, boosting the morale of the
+                        Allied forces dramatically.
+                    </p>
+                </section>
+                <br>
+                <hr> <br>
+
+                <section>
+                    <h2>3. Pearl Harbor Incident (December 7, 1941)</h2>
+
+                    <p>
+                        <strong><i>Overview:</i></strong> A surprise attack by the Imperial Japanese Navy on the U.S.
+                        naval
+                        base at
+                        Pearl Harbor, Hawaii, which led to the United States entering World War II.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>The Attack:</i></strong> Japanese planes launched a massive air raid, aiming to
+                        destroy
+                        the U.S.
+                        Pacific Fleet (especially the battleships) and keep the U.S. from interfering with Japan's
+                        expansion
+                        in Asia.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>Immediate Impact:</si></strong> Over 2,400 Americans were killed, and much of the
+                        fleet
+                        was damaged or destroyed.
+                    </p> <br>
+
+                    <p>
+                        <strong><i>The Big Deal:</i></strong> This attack drew the United States directly into World
+                        War
+                        II.
+                        The very next day,
+                        the U.S. declared war on Japan, turning the conflict into a truly global war.
+                    </p>
+                </section>
+                <br>
+                <hr> <br>
+
+                <section>
+                    <p>
+                        These three events shaped the early trajectory of World War II: the Invasion of Poland triggered
+                        the
+                        European conflict, the Battle of Britain demonstrated that Hitler could be resisted, and the
+                        attack
+                        on
+                        Pearl Harbor expanded the war into a global confrontation involving the United States.
+                    </p>
+                </section>
+            </div>
+        </div>
+
+        <button onclick="showScreen('socialScienceScreen')">Back to Social Science</button>
+    </div>
+
+
+    <!-- Add these new screens after the existing History Detail Screen -->
+
+    <!-- Civics Detail Screen -->
+    <div id="civicsDetailScreen" class="screen">
+        <h2> 🏛️ Civics - BRICS: Emerging Economies Alliance</h2>
+        <div class="subject-detail-content" id="civicsText">
+
+            <button class="tts-btn" onclick="speakText('civicsText')">
+                🔊 Listen Civics
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>BRICS is an acronym for five major emerging economies: Brazil, Russia, India, China, and South
+                    Africa...</strong>
+            </p>
+
+            <div class="subject-detail-content">
+                <h3>What is BRICS?</h3>
+                <p>
+                    BRICS is an influential alliance of five major emerging national economies: Brazil, Russia, India,
+                    China, and South Africa. Founded in 2006, this coalition represents about 42% of the world's
+                    population and approximately 23% of global GDP, making it one of the most significant economic blocs
+                    in the contemporary world. The organization emerged from the recognition that these five nations
+                    share common interests and face similar challenges in the global economic system.
+                </p>
+
+                <h3>Member Countries and Their Strengths</h3>
+                <ul>
+                    <li><strong>Brazil:</strong> Latin America's largest economy, rich in natural resources,
+                        agricultural powerhouse, and leader in renewable energy</li>
+                    <li><strong>Russia:</strong> Vast natural resources, energy superpower, advanced space technology,
+                        and military capabilities</li>
+                    <li><strong>India:</strong> World's largest democracy, IT services hub, pharmaceutical
+                        manufacturing, and rapidly growing middle class</li>
+                    <li><strong>China:</strong> Manufacturing giant, world's second-largest economy, technological
+                        innovation, and infrastructure development</li>
+                    <li><strong>South Africa:</strong> Gateway to Africa, mineral-rich economy, financial services hub,
+                        and regional diplomatic influence</li>
+                </ul>
+
+                <h3>Key Objectives of BRICS</h3>
+                <p>
+                    The primary goals of BRICS include promoting mutual economic development, reforming global financial
+                    institutions to give emerging economies greater representation, enhancing trade cooperation, and
+                    creating alternative financial mechanisms. The organization aims to challenge Western dominance in
+                    global economic governance and provide a platform for developing nations to voice their concerns and
+                    interests.
+                </p>
+
+                <h3>Major Achievements</h3>
+                <p>
+                    BRICS has established the New Development Bank (NDB) in 2014, headquartered in Shanghai, China, with
+                    an initial capital of $100 billion. This bank provides funding for infrastructure and sustainable
+                    development projects in BRICS nations and other developing countries. The organization has also
+                    created the Contingent Reserve Arrangement (CRA), a $100 billion fund to help member countries
+                    facing balance of payments problems, reducing their dependence on Western-dominated financial
+                    institutions like the IMF.
+                </p>
+
+                <h3>Global Impact</h3>
+                <p>
+                    BRICS has significantly influenced global economic policies by advocating for fairer international
+                    trade rules, promoting multipolarity in world affairs, and encouraging the use of local currencies
+                    in international trade. The organization has expanded its focus beyond economics to include
+                    cooperation in areas like science and technology, healthcare, education, and cultural exchanges.
+                    Recent discussions have included climate change, sustainable development goals, and digital
+                    transformation.
+                </p>
+
+                <h3>Challenges and Future Prospects</h3>
+                <p>
+                    Despite its achievements, BRICS faces challenges including diverse political systems among members,
+                    varying economic development levels, and geopolitical tensions. However, the organization continues
+                    to evolve, with recent expansion discussions and increasing cooperation in areas like artificial
+                    intelligence, space exploration, and green energy. The COVID-19 pandemic has further highlighted the
+                    importance of BRICS cooperation in healthcare and vaccine development.
+                </p>
+
+                <h3>BRICS and Global Governance</h3>
+                <p>
+                    BRICS represents a shift toward a more multipolar world order, challenging the traditional dominance
+                    of Western nations in global institutions. The organization advocates for United Nations reform,
+                    more inclusive international financial systems, and greater representation of developing countries
+                    in global decision-making processes. As emerging economies continue to grow, BRICS is expected to
+                    play an increasingly important role in shaping the future of global governance and economic
+                    cooperation.
+                </p>
+            </div>
+        </div>
+
+        <button onclick="showScreen('socialScienceScreen')">Back to Social Science</button>
+    </div>
+
+    <!-- Economics Detail Screen -->
+    <div id="economicsDetailScreen" class="screen">
+        <h2> 📈 Economics - Major Industries of India</h2>
+        <div class="subject-detail-content" id="econText">
+
+            <button class="tts-btn" onclick="speakText('econText')">
+                🔊 Listen Economics
+            </button>
+
+            <button class="tts-btn" onclick="stopSpeech()">
+                ⏹️ Stop
+            </button>
+
+            <p>
+                <strong>India's economy is one of the world's fastest-growing, driven by diverse industries ranging from
+                    traditional agriculture to cutting-edge technology...</strong>
+            </p>
+
+            <div class="subject-detail-content">
+                <h3>Overview of Indian Industries</h3>
+                <p>
+                    India's industrial landscape is remarkably diverse, encompassing traditional sectors like
+                    agriculture and textiles alongside modern industries such as information technology,
+                    pharmaceuticals, and space technology. This diversity has made India one of the world's
+                    fastest-growing major economies and a significant player in global trade and manufacturing.
+                </p>
+
+                <h3>Information Technology (IT) Industry</h3>
+                <p>
+                    India's IT industry is globally renowned, contributing approximately 8% to the country's GDP and
+                    employing millions of professionals. Major cities like Bangalore, Hyderabad, and Pune have become
+                    global IT hubs, hosting both domestic giants like TCS, Infosys, and Wipro, along with international
+                    corporations. The sector encompasses software development, business process outsourcing (BPO), and
+                    emerging technologies like artificial intelligence and blockchain. India's IT services are exported
+                    worldwide, making technology one of the country's largest foreign exchange earners.
+                </p>
+
+                <h3>Pharmaceutical Industry</h3>
+                <p>
+                    Known as the "Pharmacy of the World," India is the largest provider of generic medicines globally,
+                    supplying over 50% of global vaccine demand and 40% of generic demand in the US. The pharmaceutical
+                    industry includes major companies like Sun Pharma, Dr. Reddy's Laboratories, and Cipla. India's
+                    pharmaceutical sector is valued at over $40 billion and is expected to reach $130 billion by 2030.
+                    The country has significant capabilities in drug manufacturing, research and development, and
+                    clinical trials.
+                </p>
+
+                <h3>Automobile Industry</h3>
+                <p>
+                    India is the world's third-largest automobile market by volume, producing over 26 million vehicles
+                    annually. The industry includes two-wheelers, passenger vehicles, commercial vehicles, and
+                    three-wheelers. Major manufacturers like Maruti Suzuki, Hyundai, Tata Motors, and Mahindra have
+                    significant operations in India. The government has launched initiatives like "Make in India" and
+                    "Production Linked Incentive" schemes to promote electric vehicle manufacturing, positioning India
+                    as a future hub for electric mobility.
+                </p>
+
+                <h3>Textile Industry</h3>
+                <p>
+                    The textile industry is one of India's oldest and most important sectors, contributing about 2% to
+                    GDP and employing over 45 million people. India is the world's second-largest textile manufacturer
+                    and exporter, known for its cotton, silk, wool, and synthetic fabrics. The industry encompasses the
+                    entire value chain from fiber to finished products, including traditional handlooms and modern
+                    manufacturing units. Cities like Tirupur, Surat, and Ludhiana are major textile centers.
+                </p>
+
+                <h3>Steel Industry</h3>
+                <p>
+                    India is the world's second-largest steel producer, with production capacity exceeding 150 million
+                    tons annually. Major steel companies include Tata Steel, JSW Steel, and Steel Authority of India
+                    Limited (SAIL). The industry benefits from domestic iron ore availability and growing infrastructure
+                    demand. Government initiatives like "National Steel Policy" aim to increase production capacity to
+                    300 million tons by 2030, supporting infrastructure development and manufacturing growth.
+                </p>
+
+                <h3>Chemical Industry</h3>
+                <p>
+                    The chemical industry is a vital sector contributing about 3% to India's GDP and valued at over $180
+                    billion. It includes petrochemicals, agrochemicals, specialty chemicals, and industrial gases. India
+                    is a major producer of dyes, pharmaceuticals, and agrochemicals. The industry serves diverse sectors
+                    including agriculture, textiles, automotive, and construction, with significant export potential and
+                    foreign investment.
+                </p>
+
+                <h3>Renewable Energy Industry</h3>
+                <p>
+                    India has emerged as a global leader in renewable energy, with ambitious targets of 175 GW renewable
+                    capacity by 2022 and 450 GW by 2030. The sector includes solar, wind, hydro, and bio-energy. India
+                    has significant solar power potential due to its geographic location, while coastal areas provide
+                    excellent wind energy opportunities. Major initiatives include the International Solar Alliance and
+                    green energy corridors for transmission infrastructure.
+                </p>
+
+                <h3>Space Technology Industry</h3>
+                <p>
+                    The Indian Space Research Organisation (ISRO) has made India a space power, with achievements
+                    including the Mars Orbiter Mission and Chandrayaan lunar missions. The space industry is expanding
+                    into commercial satellite launches, with ISRO's PSLV and GSLV rockets carrying satellites for
+                    international clients. Recent space sector reforms allow private participation, creating
+                    opportunities for startups and private companies in satellite manufacturing, launch services, and
+                    space applications.
+                </p>
+
+                <h3>Challenges and Opportunities</h3>
+                <p>
+                    While these industries drive India's economic growth, they face challenges including infrastructure
+                    constraints, regulatory complexities, and global competition. However, government initiatives like
+                    "Make in India," "Digital India," and various incentive schemes are creating opportunities for
+                    growth and modernization. The COVID-19 pandemic has also accelerated digital transformation and
+                    highlighted the importance of domestic manufacturing capabilities, providing new impetus for
+                    industrial development.
+                </p>
+            </div>
+        </div>
+
+        <button onclick="showScreen('socialScienceScreen')">Back to Social Science</button>
+    </div>
+
+    <script>
+        // Add this JavaScript to your existing script section
+
+        class InkPadManager {
+            constructor() {
+                this.canvas = document.getElementById('inkCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.isDrawing = false;
+                this.currentColor = '#ffffff';
+                this.currentSize = 3;
+                this.currentScreenId = null;
+
+                this.init();
+                this.setupEventListeners();
+            }
+
+            init() {
+                this.resizeCanvas();
+                this.setupDrawingContext();
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            resizeCanvas() {
+                const rect = this.canvas.getBoundingClientRect();
+                this.canvas.width = rect.width * window.devicePixelRatio;
+                this.canvas.height = rect.height * window.devicePixelRatio;
+                this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+                this.canvas.style.width = rect.width + 'px';
+                this.canvas.style.height = rect.height + 'px';
+                this.setupDrawingContext();
+            }
+
+            setupDrawingContext() {
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.strokeStyle = this.currentColor;
+                this.ctx.lineWidth = this.currentSize;
+            }
+
+            setupEventListeners() {
+                // Tab click to toggle ink pad
+                document.getElementById('inkPadTab').addEventListener('click', () => {
+                    this.toggleInkPad();
+                });
+
+                // Close button
+                document.getElementById('closeInkPadBtn').addEventListener('click', () => {
+                    this.hideInkPad();
+                });
+
+                // Save button
+                document.getElementById('saveNoteBtn').addEventListener('click', () => {
+                    this.saveNote();
+                });
+
+                // Clear button
+                document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+                    this.clearCanvas();
+                });
+
+                // Color selection
+                document.querySelectorAll('.color-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentColor = e.target.dataset.color;
+                        this.setupDrawingContext();
+                    });
+                });
+
+                // Brush size
+                const brushSlider = document.getElementById('brushSizeSlider');
+                const brushSizeValue = document.getElementById('brushSizeValue');
+
+                brushSlider.addEventListener('input', (e) => {
+                    this.currentSize = parseInt(e.target.value);
+                    brushSizeValue.textContent = e.target.value;
+                    this.setupDrawingContext();
+                });
+
+                // Drawing events
+                this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+                this.canvas.addEventListener('mouseup', () => this.stopDrawing());
+                this.canvas.addEventListener('mouseout', () => this.stopDrawing());
+
+                // Touch events for mobile
+                this.canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.startDrawing({
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                        target: this.canvas
+                    });
+                });
+
+                this.canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    this.draw({
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                        target: this.canvas
+                    });
+                });
+
+                this.canvas.addEventListener('touchend', () => this.stopDrawing());
+            }
+
+            toggleInkPad() {
+                const container = document.getElementById('inkPadContainer');
+                const tab = document.getElementById('inkPadTab');
+
+                if (container.classList.contains('active')) {
+                    this.hideInkPad();
+                } else {
+                    this.showInkPad();
+                }
+            }
+
+            showInkPad() {
+                const container = document.getElementById('inkPadContainer');
+                container.classList.add('active');
+
+                // Update current screen ID
+                const activeScreen = document.querySelector('.screen.active');
+                this.currentScreenId = activeScreen ? activeScreen.id : 'unknown';
+
+                // Load existing notes for this screen
+                this.loadExistingNotes();
+            }
+
+            hideInkPad() {
+                const container = document.getElementById('inkPadContainer');
+                container.classList.remove('active');
+            }
+
+            startDrawing(e) {
+                this.isDrawing = true;
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                this.ctx.beginPath();
+                this.ctx.moveTo(x, y);
+            }
+
+            draw(e) {
+                if (!this.isDrawing) return;
+
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                this.ctx.lineTo(x, y);
+                this.ctx.stroke();
+            }
+
+            stopDrawing() {
+                if (this.isDrawing) {
+                    this.ctx.closePath();
+                    this.isDrawing = false;
+                }
+            }
+
+            clearCanvas() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.setupDrawingContext();
+            }
+
+            saveNote() {
+                if (!this.currentScreenId) return;
+
+                try {
+                    // Get canvas data as base64 PNG
+                    const dataURL = this.canvas.toDataURL('image/png');
+
+                    // Generate timestamp
+                    const timestamp = Date.now();
+                    const storageKey = `notes_${this.currentScreenId}_${timestamp}`;
+
+                    // Save to localStorage
+                    localStorage.setItem(storageKey, dataURL);
+
+                    // Show success feedback
+                    this.showSaveFeedback('Note saved successfully!');
+
+                    // Add visual indicator to the current screen
+                    this.addNotesIndicatorToScreen(this.currentScreenId);
+
+                    // Clear canvas after saving
+                    setTimeout(() => this.clearCanvas(), 500);
+
+                } catch (error) {
+                    console.error('Error saving note:', error);
+                    this.showSaveFeedback('Error saving note. Storage might be full.', 'error');
+                }
+            }
+
+            loadExistingNotes() {
+                if (!this.currentScreenId) return;
+
+                // Find all notes for this screen
+                const screenNotes = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith(`notes_${this.currentScreenId}_`)) {
+                        screenNotes.push({
+                            key: key,
+                            timestamp: parseInt(key.split('_').pop()),
+                            dataURL: localStorage.getItem(key)
+                        });
+                    }
+                }
+
+                // Sort by timestamp (newest first)
+                screenNotes.sort((a, b) => b.timestamp - a.timestamp);
+
+                if (screenNotes.length > 0) {
+                    // Load the most recent note
+                    const latestNote = screenNotes[0];
+                    const img = new Image();
+                    img.onload = () => {
+                        this.clearCanvas();
+                        this.ctx.drawImage(img, 0, 0);
+                    };
+                    img.src = latestNote.dataURL;
+                }
+            }
+
+            addNotesIndicatorToScreen(screenId) {
+                const screen = document.getElementById(screenId);
+                if (!screen) return;
+
+                // Remove existing indicator
+                const existingIndicator = screen.querySelector('.card-notes-preview');
+                if (existingIndicator) {
+                    existingIndicator.remove();
+                }
+
+                // Add new indicator
+                const indicator = document.createElement('div');
+                indicator.className = 'card-notes-preview';
+                indicator.innerHTML = '📝';
+                indicator.title = 'This card has saved notes';
+
+                indicator.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.showInkPad();
+                });
+
+                // Add to the first subject card in the screen
+                const firstCard = screen.querySelector('.subject-card');
+                if (firstCard) {
+                    firstCard.style.position = 'relative';
+                    firstCard.appendChild(indicator);
+                }
+            }
+
+            showSaveFeedback(message, type = 'success') {
+                const feedback = document.createElement('div');
+                feedback.style.cssText = `
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: ${type === 'success' ? 'rgba(40, 167, 69, 0.9)' : 'rgba(220, 53, 69, 0.9)'};
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            z-index: 10000;
+            pointer-events: none;
+            animation: fadeInOut 2s ease-in-out;
+        `;
+                feedback.textContent = message;
+
+                // Add animation
+                const style = document.createElement('style');
+                style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            }
+        `;
+                document.head.appendChild(style);
+
+                document.getElementById('inkPadContainer').appendChild(feedback);
+
+                setTimeout(() => {
+                    feedback.remove();
+                    style.remove();
+                }, 2000);
+            }
+
+            // Check for existing notes when screens change
+            checkScreenNotes(screenId) {
+                this.currentScreenId = screenId;
+
+                // Remove existing indicators
+                document.querySelectorAll('.card-notes-preview').forEach(indicator => {
+                    indicator.remove();
+                });
+
+                // Find notes for this screen
+                const screenNotes = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith(`notes_${screenId}_`)) {
+                        screenNotes.push(key);
+                    }
+                }
+
+                if (screenNotes.length > 0) {
+                    this.addNotesIndicatorToScreen(screenId);
+                }
+            }
+        }
+
+        // Initialize ink pad manager
+        let inkPadManager;
+
+        // Modify your existing DOMContentLoaded event listener
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize magnetic particle system
+            new MagneticParticles();
+
+            // Initialize ink pad manager
+            inkPadManager = new InkPadManager();
+
+            resetQuiz(); // Initialize quiz state
+
+            // Close menu when clicking outside
+            document.addEventListener('click', function (event) {
+                const menuButton = document.querySelector('.menu-button');
+                const menuDropdown = document.getElementById('menuDropdown');
+
+                if (!menuButton.contains(event.target) && !menuDropdown.contains(event.target)) {
+                    menuDropdown.classList.remove('active');
+                }
+            });
+
+            // Check for notes on initial screen
+            setTimeout(() => {
+                const activeScreen = document.querySelector('.screen.active');
+                if (activeScreen && inkPadManager) {
+                    inkPadManager.checkScreenNotes(activeScreen.id);
+                }
+            }, 100);
+        });
+
+        // Modify your showScreen function to check for notes
+        const originalShowScreen = showScreen;
+        showScreen = function (screenId) {
+            originalShowScreen(screenId);
+
+            // Check for existing notes when switching screens
+            if (inkPadManager) {
+                inkPadManager.checkScreenNotes(screenId);
+            }
+        };
+        let currentSpeech = null;
+
+        function speakText(elementId) {
+            // Stop previous speech
+            if (currentSpeech) {
+                window.speechSynthesis.cancel();
+            }
+
+            const text = document.getElementById(elementId).innerText;
+
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.rate = 0.95;      // speaking speed
+            speech.pitch = 1;        // voice pitch
+            speech.volume = 1;
+
+            // Choose best English voice
+            const voices = speechSynthesis.getVoices();
+            speech.voice = voices.find(v => v.lang.includes('en')) || voices[0];
+
+            currentSpeech = speech;
+            window.speechSynthesis.speak(speech);
+        }
+
+        function stopSpeech() {
+            window.speechSynthesis.cancel();
+        }
+
+        // Magnetic Particle System
+        class MagneticParticles {
+            constructor() {
+                this.canvas = document.getElementById('particlesCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+                this.isMouseMoving = false;
+                this.mouseVelocity = { x: 0, y: 0 };
+                this.lastMousePos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+                this.init();
+                this.setupEventListeners();
+                this.animate();
+            }
+
+            init() {
+                this.resizeCanvas();
+                this.createParticles();
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+
+            resizeCanvas() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createParticles() {
+                const particleCount = Math.min(150, Math.floor(window.innerWidth * window.innerHeight / 10000));
+
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: (Math.random() - 0.5) * 2,
+                        size: Math.random() * 3 + 1,
+                        originalSize: Math.random() * 3 + 1,
+                        opacity: Math.random() * 0.5 + 0.3,
+                        trail: [],
+                        hue: Math.random() * 60 + 180 // White to light blue hue
+                    });
+                }
+            }
+
+            setupEventListeners() {
+                let mouseTimeout;
+
+                document.addEventListener('mousemove', (e) => {
+                    this.lastMousePos = { ...this.mouse };
+                    this.mouse.x = e.clientX;
+                    this.mouse.y = e.clientY;
+
+                    // Calculate mouse velocity
+                    this.mouseVelocity.x = this.mouse.x - this.lastMousePos.x;
+                    this.mouseVelocity.y = this.mouse.y - this.lastMousePos.y;
+
+                    this.isMouseMoving = true;
+
+                    clearTimeout(mouseTimeout);
+                    mouseTimeout = setTimeout(() => {
+                        this.isMouseMoving = false;
+                    }, 100);
+
+                    this.updateCustomCursor(e.clientX, e.clientY);
+                });
+
+                document.addEventListener('mouseenter', () => {
+                    document.getElementById('customCursor').style.opacity = '1';
+                });
+
+                document.addEventListener('mouseleave', () => {
+                    document.getElementById('customCursor').style.opacity = '0';
+                });
+            }
+
+            updateCustomCursor(x, y) {
+                const cursor = document.getElementById('customCursor');
+                cursor.style.left = x + 'px';
+                cursor.style.top = y + 'px';
+
+                if (this.isMouseMoving) {
+                    cursor.classList.add('active');
+                } else {
+                    cursor.classList.remove('active');
+                }
+            }
+
+            updateParticles() {
+                this.particles.forEach(particle => {
+                    // Calculate distance to mouse
+                    const dx = this.mouse.x - particle.x;
+                    const dy = this.mouse.y - particle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    // Magnetic attraction force
+                    const attractionForce = 0.0005;
+                    const maxDistance = 300;
+
+                    if (distance < maxDistance && distance > 0) {
+                        const force = (1 - distance / maxDistance) * attractionForce;
+                        particle.vx += (dx / distance) * force;
+                        particle.vy += (dy / distance) * force;
+
+                        // Increase size when close to cursor
+                        particle.size = particle.originalSize * (1 + (1 - distance / maxDistance) * 2);
+                        particle.opacity = Math.min(1, particle.opacity + 0.02);
+                    } else {
+                        // Return to original size
+                        particle.size += (particle.originalSize - particle.size) * 0.1;
+                        particle.opacity += (0.3 - particle.opacity) * 0.05;
+                    }
+
+                    // Add mouse velocity influence
+                    if (this.isMouseMoving && distance < 150) {
+                        particle.vx += this.mouseVelocity.x * 0.01;
+                        particle.vy += this.mouseVelocity.y * 0.01;
+                    }
+
+                    // Apply friction
+                    particle.vx *= 0.98;
+                    particle.vy *= 0.98;
+
+                    // Update position
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+
+                    // Boundary conditions (wrap around)
+                    if (particle.x < 0) particle.x = this.canvas.width;
+                    if (particle.x > this.canvas.width) particle.x = 0;
+                    if (particle.y < 0) particle.y = this.canvas.height;
+                    if (particle.y > this.canvas.height) particle.y = 0;
+
+                    // Update trail
+                    particle.trail.push({ x: particle.x, y: particle.y });
+                    if (particle.trail.length > 10) {
+                        particle.trail.shift();
+                    }
+                });
+            }
+
+            drawParticles() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                this.particles.forEach(particle => {
+                    // Draw trail
+                    if (particle.trail.length > 1) {
+                        this.ctx.beginPath();
+                        particle.trail.forEach((point, index) => {
+                            if (index === 0) {
+                                this.ctx.moveTo(point.x, point.y);
+                            } else {
+                                this.ctx.lineTo(point.x, point.y);
+                            }
+                        });
+
+                        this.ctx.strokeStyle = `hsla(${particle.hue}, 30%, 90%, ${particle.opacity * 0.3})`;
+                        this.ctx.lineWidth = particle.size * 0.5;
+                        this.ctx.stroke();
+                    }
+
+                    // Draw particle
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+
+                    // Create gradient for glow effect
+                    const gradient = this.ctx.createRadialGradient(
+                        particle.x, particle.y, 0,
+                        particle.x, particle.y, particle.size * 3
+                    );
+                    gradient.addColorStop(0, `hsla(${particle.hue}, 20%, 95%, ${particle.opacity})`);
+                    gradient.addColorStop(0.5, `hsla(${particle.hue}, 30%, 80%, ${particle.opacity * 0.5})`);
+                    gradient.addColorStop(1, `hsla(${particle.hue}, 40%, 70%, 0)`);
+
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fill();
+
+                    // Inner bright core
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size * 0.3, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `hsla(${particle.hue}, 10%, 100%, ${particle.opacity})`;
+                    this.ctx.fill();
+                });
+            }
+
+            animate() {
+                this.updateParticles();
+                this.drawParticles();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        // Endless Quiz Game Variables
+        let endlessQuizActive = false;
+        let currentQuestionData = null;
+        let questionCount = 0;
+        let correctAnswers = 0;
+        let currentStreak = 0;
+        let level = 1;
+        let difficulty = 'easy';
+        let questionTimer = null;
+
+        // Enhanced question database
+        const questionDatabase = {
+            physics: [
+                { question: "What is Newton's First Law of Motion?", answers: ["Inertia", "F=ma", "Action-Reaction", "Gravity"], correct: 0, difficulty: "easy" },
+                { question: "What is the unit of force?", answers: ["Joule", "Newton", "Watt", "Pascal"], correct: 1, difficulty: "easy" },
+                { question: "What is the speed of light?", answers: ["300,000 km/s", "150,000 km/s", "500,000 km/s", "100,000 km/s"], correct: 0, difficulty: "medium" },
+                { question: "Which law states F=ma?", answers: ["First Law", "Second Law", "Third Law", "Fourth Law"], correct: 1, difficulty: "easy" },
+                { question: "What is inertia?", answers: ["Resistance to motion change", "Force of gravity", "Speed of light", "Energy transfer"], correct: 0, difficulty: "medium" },
+                { question: "What happens to acceleration when mass increases?", answers: ["Increases", "Decreases", "Stays same", "Becomes zero"], correct: 1, difficulty: "medium" },
+                { question: "What is the momentum formula?", answers: ["p=mv", "p=Fv", "p=ma", "p=Ft"], correct: 0, difficulty: "hard" },
+                { question: "What is work measured in?", answers: ["Newtons", "Joules", "Watts", "Pascals"], correct: 1, difficulty: "easy" },
+                { question: "What is power?", answers: ["Work per time", "Force per area", "Energy per volume", "Mass per velocity"], correct: 0, difficulty: "medium" },
+                { question: "What type of energy is stored in a stretched spring?", answers: ["Kinetic", "Potential", "Thermal", "Electrical"], correct: 1, difficulty: "medium" }
+            ],
+            chemistry: [
+                { question: "What is H2O?", answers: ["Water", "Oxygen", "Hydrogen", "Carbon"], correct: 0, difficulty: "easy" },
+                { question: "What is the atomic number of carbon?", answers: ["4", "6", "8", "12"], correct: 1, difficulty: "easy" },
+                { question: "Which gas makes up most of Earth's atmosphere?", answers: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"], correct: 2, difficulty: "easy" },
+                { question: "What is the pH of pure water?", answers: ["5", "6", "7", "8"], correct: 2, difficulty: "easy" },
+                { question: "What is a covalent bond?", answers: ["Electron sharing", "Electron transfer", "Proton sharing", "Neutron transfer"], correct: 0, difficulty: "medium" },
+                { question: "What is an ion?", answers: ["Charged atom", "Neutral atom", "Electron", "Proton"], correct: 0, difficulty: "medium" },
+                { question: "What is the chemical symbol for gold?", answers: ["Go", "Gd", "Au", "Ag"], correct: 2, difficulty: "medium" },
+                { question: "What is Avogadro's number?", answers: ["6.022×10²³", "3.141×10¹⁰", "1.602×10⁻¹⁹", "9.81×10⁰"], correct: 0, difficulty: "hard" }
+            ],
+            geography: [
+                { question: "What is the capital of France?", answers: ["London", "Berlin", "Paris", "Madrid"], correct: 2, difficulty: "easy" },
+                { question: "Which is the largest ocean?", answers: ["Atlantic", "Indian", "Arctic", "Pacific"], correct: 3, difficulty: "easy" },
+                { question: "What continent is Brazil in?", answers: ["North America", "Europe", "South America", "Africa"], correct: 2, difficulty: "easy" },
+                { question: "Which country has the most people?", answers: ["USA", "India", "China", "Indonesia"], correct: 2, difficulty: "medium" },
+                { question: "What is the longest river in the world?", answers: ["Amazon", "Nile", "Mississippi", "Yangtze"], correct: 1, difficulty: "medium" }
+            ],
+            english: [
+                { question: "What is a noun?", answers: ["Action word", "Person, place, or thing", "Describing word", "Joining word"], correct: 1, difficulty: "easy" },
+                { question: "Which is a verb?", answers: ["Quickly", "Beautiful", "Run", "Blue"], correct: 2, difficulty: "easy" },
+                { question: "What punctuation ends a statement?", answers: ["Comma", "Period", "Question mark", "Exclamation"], correct: 1, difficulty: "easy" },
+                { question: "What is the past tense of 'go'?", answers: ["Gone", "Went", "Going", "Goes"], correct: 1, difficulty: "medium" },
+                { question: "Which word is an adjective?", answers: ["Quickly", "Happy", "Run", "And"], correct: 1, difficulty: "medium" },
+                { question: "What is a simile?", answers: ["Comparison using like/as", "Opposite meaning", "Same spelling", "Rhyming words"], correct: 0, difficulty: "hard" }
+            ],
+            math: [
+                { question: "What is 2 + 2 × 2?", answers: ["6", "8", "4", "10"], correct: 0, difficulty: "easy" },
+                { question: "What is the value of π (pi)?", answers: ["3.14", "2.71", "1.41", "4.13"], correct: 0, difficulty: "easy" },
+                { question: "What is the area of a circle formula?", answers: ["πr²", "2πr", "πd", "½πr²"], correct: 0, difficulty: "medium" },
+                { question: "What is the derivative of x²?", answers: ["2x", "x²", "½x", "x"], correct: 0, difficulty: "hard" },
+                { question: "What is the Pythagorean theorem?", answers: ["a²+b²=c²", "a+b=c", "ab=c", "a²-b²=c²"], correct: 0, difficulty: "medium" },
+                { question: "What is 25% of 80?", answers: ["20", "15", "30", "40"], correct: 0, difficulty: "easy" }
+            ]
+        };
+
+        // Google Search Functions
+        function performGoogleSearch() {
+            const query = document.getElementById('googleSearchInput').value;
+            if (query.trim() === '') return;
+
+            const resultsContainer = document.getElementById('googleResults');
+            const searchResults = document.getElementById('searchResults');
+
+            const mockResults = generateMockSearchResults(query);
+            displaySearchResults(mockResults, searchResults);
+            resultsContainer.style.display = 'block';
+        }
+
+        function performTopicSearch(topic) {
+            const searchInput = document.getElementById(topic + 'SearchInput');
+            const query = searchInput.value;
+            const resultsContainer = document.getElementById(topic + 'GoogleResults');
+            const searchResults = document.getElementById(topic + 'SearchResults');
+
+            if (query.trim() === '') {
+                const mockResults = generateMockSearchResults(topic);
+                displaySearchResults(mockResults, searchResults);
+            } else {
+                const mockResults = generateMockSearchResults(query);
+                displaySearchResults(mockResults, searchResults);
+            }
+
+            resultsContainer.style.display = 'block';
+        }
+
+        function generateMockSearchResults(query) {
+            const educationalSites = [
+                {
+                    title: `${query} - Educational Resources | Khan Academy`,
+                    url: `https://www.khanacademy.org/search?search_again=1&page_search_query=${encodeURIComponent(query)}`,
+                    snippet: `Learn ${query} with interactive exercises, videos, and articles. Master concepts at your own pace with Khan Academy's free resources.`
+                },
+                {
+                    title: `${query} - Interactive Simulations | PhET`,
+                    url: `https://phet.colorado.edu/en/simulations/filter?search=${encodeURIComponent(query)}`,
+                    snippet: `Explore ${query} through interactive simulations. Free science and math simulations for teaching STEM topics.`
+                },
+                {
+                    title: `${query} - Encyclopedia Britannica`,
+                    url: `https://www.britannica.com/search?query=${encodeURIComponent(query)}`,
+                    snippet: `Trusted information about ${query} from Encyclopedia Britannica. Articles written by experts and verified for accuracy.`
+                },
+                {
+                    title: `${query} - Educational Videos | YouTube Learning`,
+                    url: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}+education`,
+                    snippet: `Watch educational videos about ${query}. Learn from top educators and institutions around the world.`
+                }
+            ];
+
+            return educationalSites;
+        }
+
+        function displaySearchResults(results, container) {
+            container.innerHTML = '';
+
+            results.forEach(result => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'google-result-item';
+
+                resultItem.innerHTML = `
+                    <a href="${result.url}" class="google-result-title" target="_blank">${result.title}</a>
+                    <div class="google-result-url">${result.url}</div>
+                    <div class="google-result-snippet">${result.snippet}</div>
+                `;
+
+                container.appendChild(resultItem);
+            });
+        }
+
+        // Duolingo Integration Function
+        function openDuolingo(language) {
+            // Open Duolingo for specific language learning
+            const duolingoUrls = {
+                'spanish': 'https://www.duolingo.com/course/es/en/Learn-Spanish',
+                'french': 'https://www.duolingo.com/course/fr/en/Learn-French',
+                'japanese': 'https://www.duolingo.com/course/ja/en/Learn-Japanese',
+                'german': 'https://www.duolingo.com/course/de/en/Learn-German'
+            };
+
+            window.open(duolingoUrls[language] || 'https://www.duolingo.com', '_blank');
+        }
+
+        // Menu Functions
+        function toggleMenu() {
+            const dropdown = document.getElementById('menuDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        // Endless Quiz Functions
+        function startEndlessQuiz() {
+            endlessQuizActive = true;
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('pauseBtn').style.display = 'inline-block';
+            nextQuestion();
+        }
+
+        function pauseQuiz() {
+            endlessQuizActive = false;
+            clearTimeout(questionTimer);
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('questionDisplay').textContent = 'Quiz Paused - Press Start to continue';
+            document.getElementById('answerOptions').innerHTML = '';
+        }
+
+        function resetQuiz() {
+            endlessQuizActive = false;
+            clearTimeout(questionTimer);
+            questionCount = 0;
+            correctAnswers = 0;
+            currentStreak = 0;
+            level = 1;
+            difficulty = 'easy';
+
+            document.getElementById('currentStreak').textContent = '0';
+            document.getElementById('totalQuestions').textContent = '0';
+            document.getElementById('accuracy').textContent = '100%';
+            document.getElementById('level').textContent = '1';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('difficultyBadge').textContent = 'EASY';
+            document.getElementById('difficultyBadge').className = 'difficulty-indicator difficulty-easy';
+
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('questionDisplay').textContent = 'Press Start to begin the endless quiz challenge!';
+            document.getElementById('answerOptions').innerHTML = '';
+            document.getElementById('feedback').textContent = '';
+        }
+
+        function nextQuestion() {
+            if (!endlessQuizActive) return;
+
+            const subjects = ['physics', 'chemistry', 'geography', 'english', 'math'];
+            const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+            const subjectQuestions = questionDatabase[randomSubject];
+            currentQuestionData = subjectQuestions[Math.floor(Math.random() * subjectQuestions.length)];
+
+            displayQuestion(currentQuestionData);
+            startQuestionTimer();
+        }
+
+        function displayQuestion(questionData) {
+            questionCount++;
+            document.getElementById('totalQuestions').textContent = questionCount;
+
+            document.getElementById('questionDisplay').textContent = questionData.question;
+
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+
+            const shuffledAnswers = [...questionData.answers].sort(() => Math.random() - 0.5);
+
+            shuffledAnswers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = answer;
+                button.onclick = () => selectAnswer(answer, questionData);
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('difficultyBadge').textContent = questionData.difficulty.toUpperCase();
+            document.getElementById('difficultyBadge').className = `difficulty-indicator difficulty-${questionData.difficulty}`;
+        }
+
+        function selectAnswer(selectedAnswer, questionData) {
+            if (!endlessQuizActive) return;
+
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.onclick = null);
+
+            const isCorrect = selectedAnswer === questionData.answers[questionData.correct];
+
+            if (isCorrect) {
+                correctAnswers++;
+                currentStreak++;
+                document.getElementById('currentStreak').textContent = currentStreak;
+                document.getElementById('feedback').textContent = '✅ Correct! Well done!';
+                document.getElementById('feedback').style.color = 'var(--success-color)';
+
+                buttons.forEach(btn => {
+                    if (btn.textContent === questionData.answers[questionData.correct]) {
+                        btn.classList.add('correct');
+                    }
+                });
+            } else {
+                currentStreak = 0;
+                document.getElementById('currentStreak').textContent = '0';
+                document.getElementById('feedback').textContent = '❌ Incorrect. The answer was: ' + questionData.answers[questionData.correct];
+                document.getElementById('feedback').style.color = 'var(--danger-color)';
+
+                buttons.forEach(btn => {
+                    if (btn.textContent === questionData.answers[questionData.correct]) {
+                        btn.classList.add('correct');
+                    } else if (btn.textContent === selectedAnswer) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+            }
+
+            const accuracy = Math.round((correctAnswers / questionCount) * 100);
+            document.getElementById('accuracy').textContent = accuracy + '%';
+
+            const progress = (questionCount % 10) * 10;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            if (questionCount % 10 === 0) {
+                level++;
+                document.getElementById('level').textContent = level;
+            }
+
+            setTimeout(() => {
+                document.getElementById('feedback').textContent = '';
+                if (endlessQuizActive) {
+                    nextQuestion();
+                }
+            }, 2000);
+        }
+
+        function startQuestionTimer() {
+            if (questionTimer) clearTimeout(questionTimer);
+
+            const baseTime = difficulty === 'easy' ? 12000 : difficulty === 'medium' ? 8000 : 5000;
+            const timeLimit = baseTime - (Math.min(level * 200, 3000));
+
+            questionTimer = setTimeout(() => {
+                currentStreak = 0;
+                document.getElementById('currentStreak').textContent = '0';
+                document.getElementById('feedback').textContent = '⏰ Time\'s up! The answer was: ' + currentQuestionData.answers[currentQuestionData.correct];
+                document.getElementById('feedback').style.color = '#ffa500';
+
+                const buttons = document.querySelectorAll('.answer-btn');
+                buttons.forEach(btn => btn.onclick = null);
+                buttons.forEach(btn => {
+                    if (btn.textContent === currentQuestionData.answers[currentQuestionData.correct]) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                setTimeout(() => {
+                    document.getElementById('feedback').textContent = '';
+                    if (endlessQuizActive) {
+                        nextQuestion();
+                    }
+                }, 2000);
+            }, timeLimit);
+        }
+
+        function showScreen(screenId) {
+            // Hide menu dropdown when navigating
+            document.getElementById('menuDropdown').classList.remove('active');
+
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            const selectedScreen = document.getElementById(screenId);
+            if (selectedScreen) {
+                selectedScreen.classList.add('active');
+            }
+        }
+
+        function openAR(url) {
+            window.open(url, '_blank');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize magnetic particle system
+            new MagneticParticles();
+
+            resetQuiz(); // Initialize quiz state
+
+            // Close menu when clicking outside
+            document.addEventListener('click', function (event) {
+                const menuButton = document.querySelector('.menu-button');
+                const menuDropdown = document.getElementById('menuDropdown');
+
+                if (!menuButton.contains(event.target) && !menuDropdown.contains(event.target)) {
+                    menuDropdown.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
